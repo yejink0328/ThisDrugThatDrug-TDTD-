@@ -20,7 +20,7 @@ async function load(record) {
   loadingId.value = record.id
   try {
     const ids = record.medicines.map(medicine => medicine.id)
-    const medicines = await getDrugsByIds(ids)
+    const medicines = await getDrugsByIds(ids) 
     if (!medicines.length) {
       toast.show('불러올 수 있는 약 정보가 없어요.')
       return

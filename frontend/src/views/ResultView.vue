@@ -14,7 +14,9 @@ const loading = ref(false)
 const failed = ref(false)
 const retry = ref(0)
 
-// store의 약이 바뀌면 다시 조회합니다. 이전 요청이 늦게 끝나도 새 결과를 덮지 않습니다.
+// 약 조합을 검사해서 나온 값을 저장. 
+// result에는 highestLevel과 pairs[medicine, level, message]가 저장.
+
 
 watch(
   [() => [...med.currentMeds], () => med.candidate, retry],
@@ -42,12 +44,26 @@ watch(
 const saved = useSavedStore()
 const toast = useToastStore()
 
+//issue-> 중복일때 뜨는 토스트
 function save(name) {
-  if (!med.currentMeds.length) return
-  saved.addRecord(med.currentMeds, name)
-  toast.show(saved.memoryOnly ? '현재 복용약을 임시 저장했어요.' : '현재 복용약을 저장했어요.')
+  const status = saved.addRecord(med.currentMeds, name)
+
+  //중복일때
+  if(status === 'duplicate') {
+    toast.show('이미 사용 중인 저장명입니다.')
+  } 
+  //저장성공시
+  else if(status === 'added') {
+     toast.show(saved.memoryOnly ? '현재 조합을 임시 저장했어요.' : '현재 조합을 저장했어요.')
+  }
+
+  // if (!med.currentMeds.length) return
+  // saved.addRecord(med.currentMeds, name)
+  // toast.show(saved.memoryOnly ? '현재 조합을 임시 저장했어요.' : '현재 조합을 저장했어요.')
 }
 </script>
+
+
 <template>
   <section class="result-view" aria-labelledby="results-title">
     <RouterLink class="button ghost" :to="{ name: 'register' }">← 다시 등록하기</RouterLink>
@@ -76,6 +92,9 @@ function save(name) {
     </NoticeBox>
   </section>
 </template>
+
+
+
 <style scoped>
 .result-view {
   max-width: 720px;
