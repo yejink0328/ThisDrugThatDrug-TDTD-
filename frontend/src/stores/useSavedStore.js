@@ -41,8 +41,26 @@ export const useSavedStore = defineStore('saved-medicines', () => {
       memoryOnly.value = true
     }
   }
-  function addRecord(medicines, name) {
-    if (!medicines.length) return
+  function addRecord(medicines, name = '') {
+    if (!medicines.length) return 'empty'
+
+    //사용중인 이름이면 name으로 등록못하도록
+    //records에 저장되어있는 데이터 중 "name"만 뽑아서 usedName에 저장
+    const usedNames = new Set(records.value.map(record => record.name.trim()))
+    let recordName = name.trim();
+
+    if(recordName) {
+      if(usedNames.has(recordName)) return 'duplicate'
+    } else {
+      let number = records.value.length +1 //records 안에 있는 데이터의 수 +1
+      while (usedNames.has(`복용약 ${number}`)){
+        number ++ // '복용약 3' 처럼 뒤의 숫자가 같은 저장명이있으면 번호를 1씩 올려서 
+        // 저장명 옆에 표시될 숫자를 결정할때까지 반복함
+      }
+      recordName = `복용약 ${number}`
+    }
+  
+
     // 표시에 필요한 필드만 복사합니다. 불러오기에서는 ID로 최신 약 정보를 요청합니다.
     const nextNumber = records.value.reduce((number, record) => {
       const match = /^복용약 (\d+)$/.exec(record.name)
@@ -56,7 +74,10 @@ export const useSavedStore = defineStore('saved-medicines', () => {
       medicines: medicines.map(({ id, name, ingredient }) => ({ id, name, ingredient })),
     }
     updateRecords([record, ...records.value])
+    return 'added' // resultView.vue화면으로 이어짐
   }
+
+
   function removeRecord(id) {
     updateRecords(records.value.filter(record => record.id !== id))
   }
