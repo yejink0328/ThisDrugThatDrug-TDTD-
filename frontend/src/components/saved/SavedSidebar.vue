@@ -2,6 +2,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/common/AppIcon.vue'
+import SavedHistory from '@/views/HistoryView.vue'
 import { useToastStore } from '@/stores/useToastStore'
 
 const props = defineProps({
@@ -89,9 +90,8 @@ onBeforeUnmount(() => {
     </button>
 
     <div class="drawer-list">
-      <!-- TODO(팀원 B): useSavedStore의 저장 목록을 여기에 그립니다. -->
-      <p class="caption">(저장 목록은 팀원 B가 채웁니다)</p>
-      
+      <!-- 상세 내역과 같은 저장 목록을 표시하고, 약을 적용하면 사이드바를 닫습니다. -->
+      <SavedHistory drawer-only @loaded="emit('close')" />
     </div>
   </dialog>
 </template>
