@@ -6,3 +6,14 @@ export function toDrug(item) {
     company: item.entpName,
   }
 }
+
+function parseIngredients(text) {
+  if (!text) return ''
+
+  const names = text
+    .split('/')
+    .map(part => part.split(',')[0].trim())
+    .filter(Boolean)
+
+  return [...new Set(names)].join('·')
+}
