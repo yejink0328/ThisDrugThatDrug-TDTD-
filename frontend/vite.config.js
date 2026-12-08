@@ -15,4 +15,14 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+    server: {
+    proxy: {
+      '/api/drug': {
+        target: 'https://apis.data.go.kr',
+        changeOrigin: true,
+        rewrite: path =>
+          path.replace(/^\/api\/drug/, '/1471000/DrbEasyDrugInfoService'),
+      },
+    },
+  },
 })
