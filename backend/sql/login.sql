@@ -1,10 +1,10 @@
--- 회원테이블
+-- 회원테이블 --
 
 
 
 CREATE TABLE IF NOT EXISTS app_member (
     id BIGINT NOT NULL AUTO_INCREMENT, 
-    --회원번호 자동증가 --
+    -- 회원번호 자동증가 --
     login_id VARCHAR(50) NULL,
     password_hash VARCHAR(255) NULL,
     kakao_id BIGINT NULL,
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS app_member (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_0900_ai_ci;
 
-  --조합 내 약 테이블 --
+  -- 조합 내 약 테이블 --
 
   CREATE TABLE IF NOT EXISTS saved_combination_medicine (
     combination_id BIGINT NOT NULL,

@@ -57,8 +57,18 @@ onMounted(async () => {
 
     <p role="status">{{ message }}</p>
 
+    <div class = "buttons">
+
     <RouterLink class="button" :to="{ name: 'login' }">
       로그인 화면으로
     </RouterLink>
+    <RouterLink class="button" :to="{ name: 'register' }">
+      메인 화면으로
+    </RouterLink>
+    
+
+    </div>
+
   </section>
+  
 </template>
