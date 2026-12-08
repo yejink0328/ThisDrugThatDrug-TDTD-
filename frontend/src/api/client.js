@@ -1,7 +1,7 @@
 import axios from 'axios'
 
-// 실제 API를 연결할 때 baseURL과 옵션을 정함
+// 개발 중에는 vite.config.js의 프록시('/api/drug')가 공공데이터포털로 전달합니다.
 export const client = axios.create({
-  baseURL:'/api',
+  baseURL: '/api/drug',
   timeout: 5000,
 })

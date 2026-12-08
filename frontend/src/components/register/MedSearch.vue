@@ -47,8 +47,10 @@
           @click="choose(index)"
           @pointermove="active !== index && highlight(index)"
         >
-          <div class="med-name">{{ drug.name }}</div>
-          <div v-if="drug.ingredient" class="caption">{{ drug.ingredient }}</div>
+        <div class="med-name">{{ drug.name }}</div>
+          <div v-if="drug.ingredient || drug.company" class="caption">
+            {{ drug.ingredient || drug.company }}
+          </div>
         </div>
       </template>
 

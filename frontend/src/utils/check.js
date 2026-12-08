@@ -2,6 +2,15 @@ import { LEVELS, RULES } from '@/data/rules'
 
 // 약 두 개를 비교해서 가장 높은 단계의 규칙 하나를 고릅니다. (양방향)
 function checkPair(first, second) {
+  // API에서 받은 약은 샘플 판정용 tags가 없습니다. 안전하다고 단정하지 않고 알려 줍니다.
+  if (!first.tags || !second.tags) {
+    return {
+      level: 'ca',
+      message:
+        '샘플 판정 데이터에 없는 약이라 병용 여부를 판단하지 못했어요. 의사·약사와 상담해 주세요.',
+    }
+  }
+  
   let best = null
 
   for (const rule of RULES) {

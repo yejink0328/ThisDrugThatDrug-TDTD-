@@ -3,7 +3,9 @@
     <li v-for="(drug, index) in meds" :key="drug.id" class="med">
       <div class="med-copy">
         <div class="med-name">{{ drug.name }}</div>
-        <div v-if="drug.ingredient" class="caption">{{ drug.ingredient }}</div>
+        <div v-if="drug.ingredient || drug.company" class="caption">
+          {{ drug.ingredient || drug.company }}
+        </div>
       </div>
 
       <button
