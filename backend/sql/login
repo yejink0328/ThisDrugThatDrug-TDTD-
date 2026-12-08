@@ -3,7 +3,8 @@
 
 
 CREATE TABLE IF NOT EXISTS app_member (
-    id BIGINT NOT NULL AUTO_INCREMENT, --회원번호 자동증가
+    id BIGINT NOT NULL AUTO_INCREMENT, 
+    --회원번호 자동증가 --
     login_id VARCHAR(50) NULL,
     password_hash VARCHAR(255) NULL,
     kakao_id BIGINT NULL,
@@ -34,7 +35,7 @@ CREATE TABLE IF NOT EXISTS app_member (
 
   -- 약조합 저장 테이블 --
 
-  
+
   CREATE TABLE IF NOT EXISTS saved_combination (
     id BIGINT NOT NULL AUTO_INCREMENT,
     member_id BIGINT NOT NULL, 
