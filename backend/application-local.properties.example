@@ -1,0 +1,6 @@
+# 이 파일을 복사해서 application-local.properties 로 만들고 값을 채우기
+# (application-local.properties 는 git에 올라가지 않음)
+spring.datasource.username=tdtd_app
+spring.datasource.password=여기에_비밀번호_입력
+# MySQL 주소나 포트가 다르면 아래 줄의 주석을 풀고 수정하세요.
+# spring.datasource.url=jdbc:mysql://localhost:3307/dur_service

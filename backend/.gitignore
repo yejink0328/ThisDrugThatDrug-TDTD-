@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+### 로컬 설정 (DB 비밀번호 등, git에 올리지 않음) ###
+application-local.properties
+.env
