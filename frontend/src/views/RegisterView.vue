@@ -59,7 +59,11 @@ function goResult() {
           지금 먹는 약과 함께 먹을지 고민하는 약을 등록하면 병용 여부를 확인해 드려요.
         </p>
       </div>
+         <RouterLink class="button" :to="{ name: 'login' }">
+          카카오 로그인
+          </RouterLink>
       <MedicalCenterBadge />
+      
     </div>
 
     <div class="registration-grid">
