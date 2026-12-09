@@ -4,6 +4,8 @@ import { useMedStore } from '@/stores/useMedStore'
 import RegisterView from '@/views/RegisterView.vue'
 import ResultView from '@/views/ResultView.vue'
 import HistoryView from '@/views/HistoryView.vue'
+import LoginView from '@/views/LoginView.vue'
+import KakaoCallbackView from '@/views/KakaoCallbackView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,7 +22,20 @@ const router = createRouter({
         return med.canCheck ? true : { name: 'register' }
       },
     },
+
+    //라우터에 로그인 테스트 화면, 콜백화면 추가
     { path: '/history', name: 'history', component: HistoryView },
+      {
+      path: '/login',
+      name: 'login',
+      component: LoginView,
+    },
+    {
+      path: '/auth/kakao/callback',
+      name: 'kakao-callback',
+      component: KakaoCallbackView,
+    },
+  
     { path: '/:pathMatch(.*)*', redirect: { name: 'register' } },
   ],
 })

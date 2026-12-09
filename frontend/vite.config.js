@@ -10,12 +10,17 @@ export default defineConfig({
     vue(),
     vueDevTools(),
   ],
+
+  //server추가 - 다른 프로그램이 5173서버 사용시 실행 중단되도록함.
+
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
     server: {
+        port: 5173,
+    strictPort: true,
     proxy: {
       '/api/drug': {
         target: 'https://apis.data.go.kr',
