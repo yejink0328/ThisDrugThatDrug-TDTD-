@@ -26,14 +26,21 @@ const router = createRouter({
       },
     },
 
-    //라우터에 로그인 테스트 화면, 콜백화면 추가
-    { path: '/history', name: 'history', component: HistoryView },
-      {
-      path: '/login',
-      name: 'login',
-      component: LoginView,
-      meta: { requiresAuth: true },
-    },
+    // 저장 기록: 로그인 필요
+{
+  path: '/history',
+  name: 'history',
+  component: HistoryView,
+  meta: { requiresAuth: true },
+},
+
+// 로그인 화면: 누구나 접근 가능
+{
+  path: '/login',
+  name: 'login',
+  component: LoginView,
+},
+
     {
       path: '/auth/kakao/callback',
       name: 'kakao-callback',

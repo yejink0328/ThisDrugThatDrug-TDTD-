@@ -1,9 +1,9 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'//로그인 API-> onMounted 추가
 import { useRouter } from 'vue-router'
 import { useMedStore } from '@/stores/useMedStore'
 import { useToastStore } from '@/stores/useToastStore'
-import { useAuthStore } from '@/stores/useAuthStore'
+import { useAuthStore } from '@/stores/useAuthStore' //로그인 API
 import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
@@ -16,7 +16,7 @@ const toast = useToastStore()
 const currentSearch = ref(null)
 const candidateSearch = ref(null)
 
-const auth = useAuthStore()
+const auth = useAuthStore() //로그인 API
 const authLoading = ref(true)
 const logoutPending = ref(false)
 
@@ -53,6 +53,34 @@ function onRemoveCandidate() {
 function goResult() {
   router.push({ name: 'result' })
 }
+
+// 새로고침 후 로그인 상태 복원
+onMounted(async () => {
+  try {
+    await auth.refresh()
+  } catch {
+    // 첫 화면에서는 로그인 안내를 띄우지 않음
+    auth.member = null
+  } finally {
+    authLoading.value = false
+  }
+})
+
+async function signOut() {
+  if (logoutPending.value) return
+
+  logoutPending.value = true
+
+  try {
+    await auth.signOut()
+    toast.show('로그아웃했어요.')
+  } catch {
+    toast.show('로그아웃하지 못했어요. 다시 시도해 주세요.')
+  } finally {
+    logoutPending.value = false
+  }
+}
+//로그인
 </script>
 
 <template>
@@ -64,9 +92,29 @@ function goResult() {
           지금 먹는 약과 함께 먹을지 고민하는 약을 등록하면 병용 여부를 확인해 드려요.
         </p>
       </div>
-         <RouterLink class="button" :to="{ name: 'login' }">
-          카카오 로그인
-          </RouterLink>
+      
+      <!-- 로그인 -->
+      <p v-if="authLoading" role="status">
+        로그인 상태 확인 중…
+      </p>
+
+      <div v-else-if="auth.isLoggedIn">
+        <span>{{ auth.member.memberId }}번 회원님, 안녕하세요.</span>
+
+        <button
+          class="button"
+          type="button"
+          :disabled="logoutPending"
+          @click="signOut"
+        >
+          {{ logoutPending ? '로그아웃 중…' : '로그아웃' }}
+        </button>
+      </div>
+
+      <RouterLink v-else class="button" :to="{ name: 'login' }">
+        카카오 로그인/회원가입
+      </RouterLink>
+
       <MedicalCenterBadge />
       
     </div>
