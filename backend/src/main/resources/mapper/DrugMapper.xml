@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tdtd.backend.mapper.DrugMapper">
+
+  <insert id="upsert">
+    INSERT INTO drug (item_seq, item_name)
+    VALUES (#{itemSeq}, #{itemName})
+    ON DUPLICATE KEY UPDATE item_name = VALUES(item_name), synced_at = CURRENT_TIMESTAMP
+  </insert>
+
+  <select id="findByItemSeq" resultType="com.tdtd.backend.domain.Drug">
+    SELECT item_seq, item_name FROM drug WHERE item_seq = #{itemSeq}
+  </select>
+
+  <select id="search" resultType="com.tdtd.backend.domain.Drug">
+    SELECT item_seq, item_name
+    FROM drug
+    WHERE LOCATE(#{keyword}, item_name) &gt; 0
+    ORDER BY (LOCATE(#{keyword}, item_name) = 1) DESC, item_name
+    LIMIT #{limit}
+  </select>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*) FROM drug
+  </select>
+</mapper>

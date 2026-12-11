@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tdtd.backend.mapper.DrugIngredientMapper">
+
+  <delete id="deleteByItemSeq">
+    DELETE FROM drug_ingredient WHERE item_seq = #{itemSeq}
+  </delete>
+
+  <insert id="insert">
+    INSERT INTO drug_ingredient (item_seq, ingredient_name, ingredient_code, match_type)
+    VALUES (#{itemSeq}, #{ingredientName},
+            #{code,jdbcType=VARCHAR},
+            IF(#{code,jdbcType=VARCHAR} IS NULL, 'UNMAPPED', 'DICT'))
+    ON DUPLICATE KEY UPDATE ingredient_code = VALUES(ingredient_code),
+                            match_type = VALUES(match_type)
+  </insert>
+
+  <select id="findByItemSeq" resultType="com.tdtd.backend.domain.DrugIngredient">
+    SELECT item_seq, ingredient_name, ingredient_code, match_type
+    FROM drug_ingredient
+    WHERE item_seq = #{itemSeq}
+    ORDER BY id
+  </select>
+
+  <select id="countUnmapped" resultType="int">
+    SELECT COUNT(*) FROM drug_ingredient WHERE match_type = 'UNMAPPED'
+  </select>
+</mapper>
