@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tdtd.backend.mapper.IngredientMapper">
+
+  <insert id="upsert">
+    INSERT INTO ingredient (ingredient_code, name_kor)
+    VALUES (#{code}, #{nameKor})
+    ON DUPLICATE KEY UPDATE ingredient_code = ingredient_code
+  </insert>
+
+  <select id="findByCode" resultType="com.tdtd.backend.domain.Ingredient">
+    SELECT ingredient_code, name_kor FROM ingredient WHERE ingredient_code = #{code}
+  </select>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*) FROM ingredient
+  </select>
+</mapper>

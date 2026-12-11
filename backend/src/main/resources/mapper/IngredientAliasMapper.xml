@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tdtd.backend.mapper.IngredientAliasMapper">
+
+  <insert id="upsert">
+    INSERT INTO ingredient_alias (alias_name, ingredient_code, material_code, source)
+    VALUES (#{aliasName}, #{code}, #{materialCode,jdbcType=VARCHAR}, 'DUR')
+    ON DUPLICATE KEY UPDATE alias_name = alias_name
+  </insert>
+
+  <select id="findCodeByName" resultType="string">
+    SELECT ingredient_code FROM ingredient_alias WHERE alias_name = #{aliasName}
+  </select>
+
+  <select id="findConflictCodes" resultType="string">
+    SELECT ingredient_code FROM ingredient_alias
+    WHERE alias_name = #{aliasName} AND ingredient_code &lt;&gt; #{code}
+  </select>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*) FROM ingredient_alias
+  </select>
+</mapper>

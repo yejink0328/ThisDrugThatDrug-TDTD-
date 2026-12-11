@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tdtd.backend.mapper.ContraindicationMapper">
+
+  <delete id="deleteAll">
+    DELETE FROM contraindication
+  </delete>
+
+  <insert id="upsert">
+    INSERT INTO contraindication (ingredient_a, ingredient_b, reason, notice_date)
+    VALUES (LEAST(#{a}, #{b}), GREATEST(#{a}, #{b}),
+            #{reason,jdbcType=VARCHAR},
+            STR_TO_DATE(#{noticeDate,jdbcType=VARCHAR}, '%Y%m%d'))
+    ON DUPLICATE KEY UPDATE reason = IF(reason IS NULL, VALUES(reason),
+      IF(VALUES(reason) IS NULL OR INSTR(reason, VALUES(reason)) &gt; 0, reason,
+         CONCAT(reason, ' / ', VALUES(reason))))
+  </insert>
+
+  <select id="findByPair" resultType="com.tdtd.backend.domain.Contraindication">
+    SELECT ingredient_a, ingredient_b, reason, notice_date
+    FROM contraindication
+    WHERE ingredient_a = LEAST(#{a}, #{b}) AND ingredient_b = GREATEST(#{a}, #{b})
+  </select>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*) FROM contraindication
+  </select>
+</mapper>
