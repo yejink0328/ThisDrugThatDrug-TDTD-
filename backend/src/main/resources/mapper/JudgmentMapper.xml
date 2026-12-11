@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tdtd.backend.mapper.JudgmentMapper">
+
+  <!-- 기존 약 목록 조건: e.item_seq IN (...) -->
+  <sql id="existingIn">
+    e.item_seq IN
+    <foreach collection="existingIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+  </sql>
+
+  <!-- 병용금기: 새 약 성분 x 기존 약 성분 의 모든 조합 중 금기 목록에 있는 것 -->
+  <select id="findContraindications" resultType="com.tdtd.backend.domain.ContraHit">
+    SELECT DISTINCT e.item_seq AS existing_item_seq,
+           n.ingredient_name   AS new_ingredient,
+           e.ingredient_name   AS existing_ingredient,
+           c.reason
+    FROM drug_ingredient n
+    JOIN drug_ingredient e
+      ON <include refid="existingIn"/> AND e.item_seq != n.item_seq
+    JOIN contraindication c
+      ON c.ingredient_a = LEAST(e.ingredient_code, n.ingredient_code)
+     AND c.ingredient_b = GREATEST(e.ingredient_code, n.ingredient_code)
+    WHERE n.item_seq = #{newId}
+    ORDER BY e.item_seq, n.ingredient_name
+  </select>
+
+  <!-- 성분 중복: 같은 코드, 또는 둘 다 코드가 없고 이름이 같은 경우 -->
+  <select id="findIngredientDuplicates" resultType="com.tdtd.backend.domain.IngredientDupHit">
+    SELECT DISTINCT e.item_seq AS existing_item_seq,
+           n.ingredient_name   AS ingredient_name,
+           IF(n.ingredient_code IS NOT NULL, 'CODE', 'NAME') AS match_by
+    FROM drug_ingredient n
+    JOIN drug_ingredient e
+      ON <include refid="existingIn"/> AND e.item_seq != n.item_seq
+     AND ( (n.ingredient_code IS NOT NULL AND e.ingredient_code = n.ingredient_code)
+        OR (n.ingredient_code IS NULL AND e.ingredient_code IS NULL
+            AND e.ingredient_name = n.ingredient_name) )
+    WHERE n.item_seq = #{newId}
+    ORDER BY e.item_seq, n.ingredient_name
+  </select>
+
+  <!-- 효능군 중복: 같은 효능군이지만 성분은 다른 경우 (같은 성분은 성분 중복으로 따로 잡힌다) -->
+  <select id="findEfficacyDuplicates" resultType="com.tdtd.backend.domain.EfficacyHit">
+    SELECT DISTINCT e.item_seq AS existing_item_seq, g.group_name
+    FROM drug_ingredient n
+    JOIN ingredient_efficacy_group g  ON g.ingredient_code = n.ingredient_code
+    JOIN ingredient_efficacy_group g2 ON g2.group_name = g.group_name
+    JOIN drug_ingredient e
+      ON e.ingredient_code = g2.ingredient_code
+     AND <include refid="existingIn"/>
+     AND e.item_seq != n.item_seq
+     AND e.ingredient_code != n.ingredient_code
+    WHERE n.item_seq = #{newId}
+    ORDER BY e.item_seq, g.group_name
+  </select>
+
+  <select id="findUnmapped" resultType="com.tdtd.backend.domain.UnmappedIngredient">
+    SELECT item_seq, ingredient_name
+    FROM drug_ingredient
+    WHERE match_type = 'UNMAPPED'
+      AND item_seq IN
+      <foreach collection="itemSeqs" item="id" open="(" separator="," close=")">#{id}</foreach>
+    ORDER BY item_seq, id
+  </select>
+
+  <select id="findKnownIds" resultType="string">
+    SELECT item_seq FROM drug
+    WHERE item_seq IN
+    <foreach collection="itemSeqs" item="id" open="(" separator="," close=")">#{id}</foreach>
+  </select>
+</mapper>
