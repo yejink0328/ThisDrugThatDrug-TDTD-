@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMedStore } from '@/stores/useMedStore'
 import { useToastStore } from '@/stores/useToastStore'
+import { useAuthStore } from '@/stores/useAuthStore'
 import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
@@ -14,6 +15,10 @@ const toast = useToastStore()
 
 const currentSearch = ref(null)
 const candidateSearch = ref(null)
+
+const auth = useAuthStore()
+const authLoading = ref(true)
+const logoutPending = ref(false)
 
 // MedList는 배열을 받으므로 후보약 하나를 배열로 감쌉니다.
 const candidateList = computed(() => (med.candidate ? [med.candidate] : []))
