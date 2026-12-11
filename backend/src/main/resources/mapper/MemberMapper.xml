@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<!-- login.sql의 app_member 테이블 그대로 사용 -->
+
+
+<mapper namespace="com.tdtd.backend.mapper.MemberMapper">
+
+    <!-- 첫 로그인 시 회원 생성 -->
+    <insert id="upsertKakaoMember">
+        INSERT INTO app_member (kakao_id)
+        VALUES (#{kakaoId})
+        ON DUPLICATE KEY UPDATE kakao_id = #{kakaoId}
+    </insert>
+
+    <select id="findByKakaoId"
+            resultType="com.tdtd.backend.domain.Member">
+        SELECT id, kakao_id
+        FROM app_member
+        WHERE kakao_id = #{kakaoId}
+    </select>
+
+    <select id="findById"
+            resultType="com.tdtd.backend.domain.Member">
+        SELECT id, kakao_id
+        FROM app_member
+        WHERE id = #{id}
+    </select>
+
+</mapper>

@@ -1,6 +1,8 @@
 import { nextTick } from 'vue'
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { useMedStore } from '@/stores/useMedStore'
+import { useAuthStore } from '@/stores/useAuthStore' //로그인 전용 페이지
+import { useToastStore } from '@/stores/useToastStore' //로그인 전용 페이지
 import RegisterView from '@/views/RegisterView.vue'
 import ResultView from '@/views/ResultView.vue'
 import HistoryView from '@/views/HistoryView.vue'
@@ -15,6 +17,7 @@ const router = createRouter({
     {
       path: '/result',
       name: 'result',
+      meta: { requiresAuth: true }, 
       component: ResultView,
       // 새로고침으로 상태가 사라진 채 들어오면 처음 화면으로 돌려보냅니다.
       beforeEnter: () => {
@@ -23,13 +26,21 @@ const router = createRouter({
       },
     },
 
-    //라우터에 로그인 테스트 화면, 콜백화면 추가
-    { path: '/history', name: 'history', component: HistoryView },
-      {
-      path: '/login',
-      name: 'login',
-      component: LoginView,
-    },
+    // 저장 기록: 로그인 필요
+{
+  path: '/history',
+  name: 'history',
+  component: HistoryView,
+  meta: { requiresAuth: true },
+},
+
+// 로그인 화면: 누구나 접근 가능
+{
+  path: '/login',
+  name: 'login',
+  component: LoginView,
+},
+
     {
       path: '/auth/kakao/callback',
       name: 'kakao-callback',
@@ -38,6 +49,24 @@ const router = createRouter({
   
     { path: '/:pathMatch(.*)*', redirect: { name: 'register' } },
   ],
+})
+
+// 로그인 전용 화면 진입 전 세션 확인
+router.beforeEach(async to => {
+  if (!to.meta.requiresAuth) return true
+
+  const auth = useAuthStore()
+  const toast = useToastStore()
+
+  try {
+    if (await auth.refresh()) return true
+
+    toast.show('로그인이 필요해요. 다시 로그인해 주세요.')
+  } catch {
+    toast.show('로그인 상태를 확인하지 못했어요.')
+  }
+
+  return { name: 'register' }
 })
 
 // 화면이 바뀌면 제목(h1)으로 포커스를 옮깁니다. (프로토타입의 show() 동작)

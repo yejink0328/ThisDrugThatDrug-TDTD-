@@ -28,6 +28,10 @@ export default defineConfig({
         rewrite: path =>
           path.replace(/^\/api\/drug/, '/1471000/DrbEasyDrugInfoService'),
       },
+      '/api/auth': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
     },
   },
 })

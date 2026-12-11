@@ -1,0 +1,27 @@
+// 프론트 인증 API와 저장소
+import axios from 'axios'
+
+// 서비스 서버용 요청
+const authClient = axios.create({
+  baseURL: '/api/auth',
+  withCredentials: true,
+  timeout: 10000,
+})
+
+export function startKakaoLogin() {
+  window.location.assign('/api/auth/kakao')
+}
+
+export async function getLoginMember() {
+  try {
+    const { data } = await authClient.get('/me')
+    return data
+  } catch (error) {
+    if (error.response?.status === 401) return null
+    throw error
+  }
+}
+
+export async function logout() {
+  await authClient.post('/logout')
+}
