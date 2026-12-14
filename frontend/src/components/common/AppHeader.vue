@@ -1,8 +1,29 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useMedStore } from '@/stores/useMedStore'
+import { useAuthStore } from '@/stores/useAuthStore'
 import AppIcon from '@/components/common/AppIcon.vue'
 import logo from '@/assets/logo.png'
+import kakaoLoginImage from '@/assets/kakao/kakao_login_light.png'
+import { useRouter } from 'vue-router'
+import { useToastStore } from '@/stores/useToastStore'
+
+const router = useRouter()
+const toast = useToastStore()
+const logoutPending = ref(false) //로그아웃 버튼
+
+const auth = useAuthStore()
+const authLoading = ref(true) //로그인 여부 확인중(true), false는 확인 완료
+
+onMounted(async () => {
+  try {
+    await auth.refresh()
+  } catch {
+    auth.member = null
+  } finally {
+    authLoading.value = false
+  }
+})
 
 defineProps({
   sidebarOpen: { type: Boolean, default: false },
@@ -11,6 +32,24 @@ defineEmits(['open-sidebar'])
 
 const med = useMedStore()
 const count = computed(() => med.currentMeds.length)
+
+///로그아웃
+
+async function signOut() {
+  if (logoutPending.value) return
+
+  logoutPending.value = true
+  try {
+    await auth.signOut()
+    toast.show('로그아웃 되었습니다.')
+    await router.replace({ name: 'register' })
+  } catch {
+    toast.show('로그아웃하지 못했어요. 다시 시도해 주세요.')
+  } finally {
+    logoutPending.value = false
+  }
+}
+
 </script>
 
 <template>
@@ -21,7 +60,25 @@ const count = computed(() => med.currentMeds.length)
       </RouterLink>
 
       <div class="header-actions">
-        <span v-if="count" class="badge">복용 중 {{ count }}개</span>
+        <template v-if="!authLoading && auth.isLoggedIn">
+          <span>{{ auth.member.displayName || '회원' }}님, 반갑습니다.</span>
+          <button
+            class="button ghost"
+            type="button"
+            :disabled="logoutPending"
+            @click="signOut"
+          >
+            {{ logoutPending ? '로그아웃 중…' : '로그아웃' }}
+          </button>
+        </template>
+        
+        <RouterLink
+          v-else-if="!authLoading && $route.name !== 'login'"
+          :to="{ name: 'login' }"
+        >
+          <img :src="kakaoLoginImage" alt="카카오 로그인" width="30" />
+        </RouterLink>
+
         <button
           class="icon-button"
           type="button"

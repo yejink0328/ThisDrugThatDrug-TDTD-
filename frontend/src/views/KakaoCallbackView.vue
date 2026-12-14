@@ -1,74 +1,43 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { consumeKakaoState } from '@/utils/kakaoAuth'
+import { useAuthStore } from '@/stores/useAuthStore'
+import { useToastStore } from '@/stores/useToastStore'
 
-const route = useRoute() //route: 현재 주소 읽기
-const router = useRouter() // router: 다른 주소로 이동 or 현재 주소 바꾸기
+const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
+const toast = useToastStore()
 
-const message = ref('카카오 인증 응답을 확인하고 있어요.')
-
-function singleString(value) {
-  return typeof value === 'string' ? value : ''
-}
-
-//콜백 화면 처음 표시될때 실행
 onMounted(async () => {
-  const code = singleString(route.query.code)
-  const error = singleString(route.query.error)
-  const state = singleString(route.query.state)
-
   try {
-    const validState = consumeKakaoState(state)
-
-    if (!validState) {
-      message.value =
-        '인증 요청을 확인할 수 없거나 시간이 지났어요. 처음부터 다시 시도해 주세요.'
-    } else if (error === 'access_denied') {
-      message.value = '카카오 로그인을 취소했어요.'
-    } else if (error) {
-      message.value =
-        '카카오 인증 중 오류가 발생했어요. 다시 시도해 주세요.'
-    } else if (!code) {
-      message.value =
-        '인가 코드가 없어요. 처음부터 다시 시도해 주세요.'
-    } else {
-      message.value =
-        '카카오 인가 코드 수신을 확인했어요. 서비스 로그인은 백엔드 연결 후 지원합니다.'
+    if (route.query.error) {
+      throw new Error('카카오 로그인에 실패했어요.')
     }
-  } catch {
-    message.value =
-      '브라우저 저장소를 사용할 수 없어요. 브라우저 설정을 확인해 주세요.'
+
+    // 세션이 생성됐는지 확인
+    const member = await auth.refresh()
+
+    if (!member) {
+      throw new Error('로그인 세션이 없어요. 다시 로그인해 주세요.')
+    }
+
+    toast.show('로그인했어요.')
+  } catch (error) {
+    toast.show(
+      error.response
+        ? '로그인 상태를 확인하지 못했어요.'
+        : error.message || '로그인에 실패했어요.',
+    )
   } finally {
-    await router.replace({
-      name: 'kakao-callback',
-      query: {},
-      hash: '',
-    })
+    await router.replace({ name: 'register' })
   }
 })
 </script>
 
 <template>
-  <section aria-labelledby="callback-title">
-    <h1 id="callback-title" class="page-title" tabindex="-1">
-      카카오 인증 결과
-    </h1>
-
-    <p role="status">{{ message }}</p>
-
-    <div class = "buttons">
-
-    <RouterLink class="button" :to="{ name: 'login' }">
-      로그인 화면으로
-    </RouterLink>
-    <RouterLink class="button" :to="{ name: 'register' }">
-      메인 화면으로
-    </RouterLink>
-    
-
-    </div>
-
+  <section>
+    <h1 class="page-title" tabindex="-1">로그인 확인 중</h1>
+    <p role="status">잠시만 기다려 주세요.</p>
   </section>
-  
 </template>

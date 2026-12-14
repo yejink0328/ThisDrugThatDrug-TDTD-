@@ -8,3 +8,10 @@ spring.datasource.password=여기에_비밀번호_입력
 
 #공공데이터 포털 인증키 작성
 datagokr.service-key=여기에_공공데이터포털_인증키
+
+#카카오 설정 추가
+kakao.client-id=카카오_REST_API_키
+kakao.redirect-uri=http://localhost:5173/api/auth/kakao/callback
+app.frontend-url=http://localhost:5173
+kakao.client-secret=카카오_클라이언트_시크릿_키
+# kakao.admin-key=개발용_카카오_앱_어드민_키

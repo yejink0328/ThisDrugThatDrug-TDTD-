@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<!-- login.sql의 app_member 테이블 그대로 사용 -->
+
+
+<mapper namespace="com.tdtd.backend.mapper.MemberMapper">
+    <resultMap id="memberResult" type="com.tdtd.backend.domain.Member">
+        <constructor>
+            <idArg column="id" javaType="java.lang.Long"/>
+            <arg column="kakao_id" javaType="java.lang.Long"/>
+            <arg column="display_name" javaType="java.lang.String"/>
+        </constructor>
+    </resultMap>
+
+    <!-- 첫 로그인 시 회원 생성 -->
+    <insert id="upsertKakaoMember">
+        INSERT INTO app_member (kakao_id)
+        VALUES (#{kakaoId})
+        ON DUPLICATE KEY UPDATE kakao_id = #{kakaoId}
+    </insert>
+
+    <select id="findByKakaoId"
+            resultMap="memberResult">
+        SELECT id, kakao_id, display_name
+        FROM app_member
+        WHERE kakao_id = #{kakaoId}
+    </select>
+
+    <select id="findById"
+            resultMap="memberResult">
+        SELECT id, kakao_id, display_name
+        FROM app_member
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultMap="memberResult">
+        SELECT id, kakao_id, display_name
+        FROM app_member
+        WHERE id = #{id}
+        FOR UPDATE
+    </select>
+
+    <update id="updateDisplayName">
+        UPDATE app_member SET display_name = #{displayName} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM app_member WHERE id = #{id}
+    </delete>
+
+</mapper>
