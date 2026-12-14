@@ -13,4 +13,10 @@ public interface MemberMapper {
     Member findByKakaoId(@Param("kakaoId") Long kakaoId);
 
     Member findById(@Param("id") Long id);
+
+    Member findByIdForUpdate(@Param("id") Long id);
+
+    int updateDisplayName(@Param("id") Long id, @Param("displayName") String displayName);
+
+    int deleteById(@Param("id") Long id);
 }

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useMedStore } from '@/stores/useMedStore'
 import { useToastStore } from '@/stores/useToastStore'
 import { useAuthStore } from '@/stores/useAuthStore' //로그인 API
+import kakaoLoginImage from '@/assets//kakao/kakao_login_light.png'//로그인이미지
 import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
@@ -99,21 +100,9 @@ async function signOut() {
       </p>
 
       <div v-else-if="auth.isLoggedIn">
-        <span>{{ auth.member.memberId }}번 회원님, 안녕하세요.</span>
-
-        <button
-          class="button"
-          type="button"
-          :disabled="logoutPending"
-          @click="signOut"
-        >
-          {{ logoutPending ? '로그아웃 중…' : '로그아웃' }}
-        </button>
+      
       </div>
 
-      <RouterLink v-else class="button" :to="{ name: 'login' }">
-        카카오 로그인/회원가입
-      </RouterLink>
 
       <MedicalCenterBadge />
       

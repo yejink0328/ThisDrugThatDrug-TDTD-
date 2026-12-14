@@ -1,7 +1,7 @@
 //프론트 인증 aPI와 저장소
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { getLoginMember, logout } from '@/api/authApi'
+import { getLoginMember, logout, updateDisplayName, withdrawAccount } from '@/api/authApi'
 
 export const useAuthStore = defineStore('auth', () => {
   const member = ref(null)
@@ -18,5 +18,15 @@ export const useAuthStore = defineStore('auth', () => {
     member.value = null
   }
 
-  return { member, isLoggedIn, refresh, signOut }
+  async function saveDisplayName(displayName) {
+    member.value = await updateDisplayName(displayName)
+    return member.value
+  }
+
+  async function withdraw() {
+    await withdrawAccount()
+    member.value = null
+  }
+
+  return { member, isLoggedIn, refresh, signOut, saveDisplayName, withdraw }
 })

@@ -1,20 +1,31 @@
 <!-- //로그인화면 -->
 <script setup>
 import { startKakaoLogin } from '@/api/authApi'
+import kakaoLoginImage from '@/assets//kakao/kakao_login_block.png'
 </script>
 
 <template>
-  <section aria-labelledby="login-title">
-    <h1 id="login-title" class="page-title" tabindex="-1">
-      로그인
-    </h1>
+  <section class="login-page"aria-labelledby="login-title">
 
-    <button class="button" type="button" @click="startKakaoLogin">
-      카카오 로그인
+
+    <button class="kakaoLoginImage" type="button" @click="startKakaoLogin">
+      <img :src="kakaoLoginImage" alt="카카오 로그인" />
     </button>
 
-    <RouterLink :to="{ name: 'register' }">
-      메인 화면으로
-    </RouterLink>
   </section>
 </template>
+
+<style scoped>
+.kakaoLoginImage {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.login-page {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+
+</style>

@@ -7,6 +7,13 @@
 
 
 <mapper namespace="com.tdtd.backend.mapper.MemberMapper">
+    <resultMap id="memberResult" type="com.tdtd.backend.domain.Member">
+        <constructor>
+            <idArg column="id" javaType="java.lang.Long"/>
+            <arg column="kakao_id" javaType="java.lang.Long"/>
+            <arg column="display_name" javaType="java.lang.String"/>
+        </constructor>
+    </resultMap>
 
     <!-- 첫 로그인 시 회원 생성 -->
     <insert id="upsertKakaoMember">
@@ -16,17 +23,32 @@
     </insert>
 
     <select id="findByKakaoId"
-            resultType="com.tdtd.backend.domain.Member">
-        SELECT id, kakao_id
+            resultMap="memberResult">
+        SELECT id, kakao_id, display_name
         FROM app_member
         WHERE kakao_id = #{kakaoId}
     </select>
 
     <select id="findById"
-            resultType="com.tdtd.backend.domain.Member">
-        SELECT id, kakao_id
+            resultMap="memberResult">
+        SELECT id, kakao_id, display_name
         FROM app_member
         WHERE id = #{id}
     </select>
+
+    <select id="findByIdForUpdate" resultMap="memberResult">
+        SELECT id, kakao_id, display_name
+        FROM app_member
+        WHERE id = #{id}
+        FOR UPDATE
+    </select>
+
+    <update id="updateDisplayName">
+        UPDATE app_member SET display_name = #{displayName} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM app_member WHERE id = #{id}
+    </delete>
 
 </mapper>

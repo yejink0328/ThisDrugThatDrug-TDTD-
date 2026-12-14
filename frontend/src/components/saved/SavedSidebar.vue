@@ -4,6 +4,9 @@ import { useRouter } from 'vue-router'
 import AppIcon from '@/components/common/AppIcon.vue'
 import SavedHistory from '@/views/HistoryView.vue'
 import { useToastStore } from '@/stores/useToastStore'
+import { useAuthStore } from '@/stores/useAuthStore'
+
+const auth = useAuthStore()
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -52,9 +55,9 @@ function onDialogClick(event) {
   if (outside) emit('close')
 }
 
-function goHistory() {
+function goTo(name) {
   emit('close')
-  router.push({ name: 'history' })
+  router.push({ name })
 }
 
 onBeforeUnmount(() => {
@@ -84,15 +87,24 @@ onBeforeUnmount(() => {
         <AppIcon name="close" />
       </button>
     </div>
-
-    <button class="button ghost full" type="button" @click="goHistory">
-      상세 내역 페이지로 이동
-    </button>
+  <template v-if="auth.isLoggedIn">
+    <div class="drawer-actions">
+      <button class="button ghost" type="button" @click="goTo('history')">
+        상세 내역 페이지로 이동
+      </button>
+      <button class="button ghost" type="button" @click="goTo('member-profile')">
+        회원 정보 수정
+      </button>
+    </div>
 
     <div class="drawer-list">
       <!-- 상세 내역과 같은 저장 목록을 표시하고, 약을 적용하면 사이드바를 닫습니다. -->
       <SavedHistory drawer-only @loaded="emit('close')" />
     </div>
+    </template>
+    <p v-else class="caption">
+      로그인하면 원하는 복용약 조합을 저장하고, 나중에 다시 불러올 수 있어요.
+    </p>
   </dialog>
 </template>
 
@@ -129,8 +141,14 @@ dialog::backdrop {
   margin-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
-.full {
-  width: 100%;
+.drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.drawer-actions button {
+  flex: 1 0 auto;
+  padding-inline: 8px;
 }
 .drawer-list {
   margin-top: 24px;

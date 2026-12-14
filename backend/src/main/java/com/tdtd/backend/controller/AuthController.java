@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.tdtd.backend.client.KakaoAuthClient;
 import com.tdtd.backend.dto.auth.LoginMemberResponse;
+import com.tdtd.backend.domain.Member;
 import com.tdtd.backend.service.AuthService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -106,7 +107,48 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        return new LoginMemberResponse(member.id());
+        return memberResponse(member);
+    }
+
+    @PatchMapping("/me")
+    public LoginMemberResponse changeDisplayName(
+            @RequestHeader(value = "Origin", required = false) String origin,
+            @RequestBody DisplayNameRequest body,
+            HttpServletRequest request) {
+        requireFrontendOrigin(origin);
+        return memberResponse(authService.changeDisplayName(
+                requireMemberId(request.getSession(false)), body.displayName()));
+    }
+
+    @DeleteMapping("/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void withdraw(
+            @RequestHeader(value = "Origin", required = false) String origin,
+            HttpServletRequest request) {
+        requireFrontendOrigin(origin);
+        HttpSession session = request.getSession(false);
+        authService.withdraw(requireMemberId(session));
+        session.invalidate();
+    }
+
+    private record DisplayNameRequest(String displayName) {}
+
+    private static Long requireMemberId(HttpSession session) {
+        if (session == null || !(session.getAttribute(MEMBER_ID) instanceof Long memberId)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        return memberId;
+    }
+
+    private void requireFrontendOrigin(String origin) {
+        if (!frontendUrl.equals(origin)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+    }
+
+    private static LoginMemberResponse memberResponse(Member member) {
+        return new LoginMemberResponse(member.id(),
+                member.kakaoId() == null ? null : member.kakaoId().toString(), member.displayName());
     }
 
     // 서비스 로그인 세션 종료
@@ -116,10 +158,7 @@ public class AuthController {
             @RequestHeader(value = "Origin", required = false) String origin,
             HttpServletRequest request) {
 
-        // 다른 사이트의 로그아웃 요청 차단
-        if (!frontendUrl.equals(origin)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+        requireFrontendOrigin(origin);
 
         HttpSession session = request.getSession(false);
 

@@ -11,6 +11,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
@@ -19,16 +20,19 @@ public class KakaoAuthClient {
     private final String clientId;
     private final String clientSecret;
     private final String redirectUri;
+    private final String adminKey;
     private final RestClient client;
 
     public KakaoAuthClient(
             @Value("${kakao.client-id}") String clientId,
             @Value("${kakao.client-secret:}") String clientSecret,
-            @Value("${kakao.redirect-uri}") String redirectUri) {
+            @Value("${kakao.redirect-uri}") String redirectUri,
+            @Value("${kakao.admin-key:}") String adminKey) {
 
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.redirectUri = redirectUri;
+        this.adminKey = adminKey;
 
         var http = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
@@ -40,6 +44,39 @@ public class KakaoAuthClient {
         this.client = RestClient.builder()
                 .requestFactory(factory)
                 .build();
+    }
+
+    public boolean hasAdminKey() {
+        return !adminKey.isBlank();
+    }
+
+    public void unlink(Long kakaoId) {
+        var form = new LinkedMultiValueMap<String, String>();
+        form.add("target_id_type", "user_id");
+        form.add("target_id", kakaoId.toString());
+
+        Map<?, ?> result;
+        try {
+            result = client.post()
+                    .uri("https://kapi.kakao.com/v1/user/unlink")
+                    .header("Authorization", "KakaoAK " + adminKey)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(form)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (RestClientResponseException e) {
+            // 재시도 시 카카오 연결이 이미 해제된 경우만 통과시킵니다.
+            if (e.getStatusCode().value() == 400) {
+                var error = e.getResponseBodyAs(Map.class);
+                if (error != null && error.get("code") instanceof Number code && code.intValue() == -101) {
+                    return;
+                }
+            }
+            throw e;
+        }
+        if (result == null || !(result.get("id") instanceof Number id) || id.longValue() != kakaoId) {
+            throw new IllegalStateException("Unexpected Kakao unlink response");
+        }
     }
 
     // 카카오 로그인 주소 생성

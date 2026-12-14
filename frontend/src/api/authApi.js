@@ -25,3 +25,12 @@ export async function getLoginMember() {
 export async function logout() {
   await authClient.post('/logout')
 }
+
+export async function updateDisplayName(displayName) {
+  const { data } = await authClient.patch('/me', { displayName })
+  return data
+}
+
+export async function withdrawAccount() {
+  await authClient.delete('/me', { timeout: 20000 })
+}

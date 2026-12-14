@@ -7,6 +7,7 @@ import RegisterView from '@/views/RegisterView.vue'
 import ResultView from '@/views/ResultView.vue'
 import HistoryView from '@/views/HistoryView.vue'
 import LoginView from '@/views/LoginView.vue'
+import MemberProfileView from '@/views/MemberProfileView.vue'
 import KakaoCallbackView from '@/views/KakaoCallbackView.vue'
 
 const router = createRouter({
@@ -47,6 +48,12 @@ const router = createRouter({
       component: KakaoCallbackView,
     },
   
+    {
+      path: '/member/profile',
+      name: 'member-profile',
+      component: MemberProfileView,
+      meta: { requiresAuth: true },
+    },
     { path: '/:pathMatch(.*)*', redirect: { name: 'register' } },
   ],
 })
