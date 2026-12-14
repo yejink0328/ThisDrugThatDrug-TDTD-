@@ -13,6 +13,5 @@ datagokr.service-key=여기에_공공데이터포털_인증키
 kakao.client-id=카카오_REST_API_키
 kakao.redirect-uri=http://localhost:5173/api/auth/kakao/callback
 app.frontend-url=http://localhost:5173
-
-# 카카오 연결 해제가 필요한 테스트 PC에만 서버용 어드민 키를 추가합니다.
+kakao.client-secret=카카오_클라이언트_시크릿_키
 # kakao.admin-key=카카오_앱_어드민_키
