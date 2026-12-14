@@ -93,9 +93,15 @@ public class JudgmentService {
 
     private static Finding contra(ContraHit h) {
         String msg = "병용금기예요 (" + h.newIngredient() + " + " + h.existingIngredient() + ")."
-            + (h.reason() == null || h.reason().isBlank() ? "" : " 사유: " + h.reason());
+            + (h.reason() == null || h.reason().isBlank() ? "" : " 사유: " + endSentence(h.reason()));
         return new Finding("CONTRAINDICATION", Level.DANGER.code(), msg,
             h.newIngredient(), h.existingIngredient(), h.reason(), null, null, null);
+    }
+
+    /** 문장이 마침표 등으로 끝나지 않으면 마침표를 붙인다. (다음 문장과 이어 읽히지 않게) */
+    private static String endSentence(String s) {
+        String t = s.trim();
+        return t.endsWith(".") || t.endsWith("!") || t.endsWith("?") ? t : t + ".";
     }
 
     private static Finding ingredientDup(IngredientDupHit h) {

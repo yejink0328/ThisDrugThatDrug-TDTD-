@@ -68,6 +68,7 @@ class JudgmentServiceTest {
         assertThat(r.unknownIds()).containsExactly("없는약");
 
         assertThat(r.pairs().get(0).message()).contains("병용금기", "가상사유");
+        assertThat(r.pairs().get(0).message()).contains("사유: 가상사유.");   // 사유가 문장으로 끝난다
         assertThat(r.pairs().get(1).message()).contains("가상효능군");
         assertThat(r.pairs().get(2).message()).contains("같은 성분");
         assertThat(r.pairs().get(3).message()).contains("미등록X");

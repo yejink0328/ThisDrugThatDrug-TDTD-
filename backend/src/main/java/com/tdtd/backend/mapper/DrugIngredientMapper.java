@@ -17,6 +17,9 @@ public interface DrugIngredientMapper {
 
     List<DrugIngredient> findByItemSeq(@Param("itemSeq") String itemSeq);
 
+    /** 여러 약의 성분을 한 번에 (약, 입력 순서대로). */
+    List<DrugIngredient> findByItemSeqs(@Param("itemSeqs") List<String> itemSeqs);
+    
     /** 코드를 못 찾은 성분 수 (사람이 검토할 대상). */
     int countUnmapped();
 }
