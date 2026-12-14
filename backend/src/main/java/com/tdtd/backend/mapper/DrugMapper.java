@@ -15,5 +15,8 @@ public interface DrugMapper {
     /** 약 이름에 keyword 가 들어간 약. 이름이 keyword 로 시작하는 약을 먼저 돌려준다. */
     List<Drug> search(@Param("keyword") String keyword, @Param("limit") int limit);
 
+    /** 요청한 ID들의 약 (순서는 보장하지 않는다). */
+    List<Drug> findByItemSeqs(@Param("itemSeqs") List<String> itemSeqs);
+    
     int count();
 }
