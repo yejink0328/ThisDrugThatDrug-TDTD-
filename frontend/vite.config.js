@@ -22,13 +22,8 @@ export default defineConfig({
         port: 5173,
     strictPort: true,
     proxy: {
-      '/api/drug': {
-        target: 'https://apis.data.go.kr',
-        changeOrigin: true,
-        rewrite: path =>
-          path.replace(/^\/api\/drug/, '/1471000/DrbEasyDrugInfoService'),
-      },
-      '/api/auth': {
+      // 모든 /api 요청(약 검색·조회, 병용 판정, 로그인)은 Spring Boot로 전달.
+      '/api': {
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
