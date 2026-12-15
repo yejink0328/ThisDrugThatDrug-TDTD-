@@ -1,12 +1,17 @@
 import { SAMPLE_DRUGS } from '@/data/sampleDrugs'
 import { checkInteractions } from '@/utils/check'
 import { client } from './client'
-import { toDrug } from './mappers'
+import { toCheckResult, toDrug } from './mappers'
 
+// 백엔드가 꺼져 있을 때 샘플 데이터로 시연하려면 .env.local에 VITE_USE_MOCK=true
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const searchCache = new Map() // 같은 검색어는 다시 요청하지 않음
 
-// 샘플 데이터로 검색 (한도 아낄 때, API가 안 될 때)
+function wait(ms = 200) {
+  return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+// 샘플 데이터로 검색 (백엔드 없이 화면만 볼 때)
 async function searchMock(keyword) {
   await wait()
 
@@ -18,7 +23,7 @@ async function searchMock(keyword) {
   ).slice(0, 8)
 }
 
-// 약 이름으로 검색합니다. (최대 8개)
+// 약 이름으로 검색합니다. (서버가 최대 8개를 돌려줍니다.)
 export async function searchDrugs(keyword) {
   const query = keyword.trim()
   if (!query) return []
@@ -26,40 +31,43 @@ export async function searchDrugs(keyword) {
   if (USE_MOCK) return searchMock(query)
   if (searchCache.has(query)) return searchCache.get(query)
 
-  const { data } = await client.get('/getDrbEasyDrugList', {
-    params: {
-      serviceKey: import.meta.env.VITE_DATA_GO_KR_KEY,
-      itemName: query,
-      type: 'json',
-      pageNo: 1,
-      numOfRows: 8,
-    },
-  })
-
-  // 성공이 아니거나 JSON이 아닌 응답(XML 에러 등)이면 실패로 처리
-  if (data?.header?.resultCode !== '00') {
-    throw new Error(data?.header?.resultMsg ?? '약 검색에 실패했어요.')
-  }
-
-  const items = data.body?.items
-  const drugs = Array.isArray(items) ? items.map(toDrug) : []
+  const { data } = await client.get('/drugs/search', { params: { keyword: query } })
+  const drugs = Array.isArray(data) ? data.map(toDrug) : []
 
   searchCache.set(query, drugs)
   return drugs
 }
 
 // 저장된 id 목록으로 약 정보를 가져옵니다. (저장 목록 불러오기, 상세 표시용)
+// 서버에 없는 약은 결과에서 빠집니다.
 export async function getDrugsByIds(ids) {
-  await wait()
+  if (!ids.length) return []
 
-  return ids
-    .map(id => SAMPLE_DRUGS.find(drug => drug.id === id))
-    .filter(Boolean)
+  if (USE_MOCK) {
+    await wait()
+    return ids
+      .map(id => SAMPLE_DRUGS.find(drug => drug.id === id))
+      .filter(Boolean)
+  }
+
+  const { data } = await client.get('/drugs', { params: { ids: ids.join(',') } })
+  return Array.isArray(data) ? data.map(toDrug) : []
 }
 
 // 복용 중인 약들과 후보약의 병용 판정 결과를 가져옵니다.
 export async function checkCombination(currentMeds, candidate) {
-  await wait()
+  if (!currentMeds.length || !candidate) {
+    return { highestLevel: 'ok', pairs: [] }
+  }
 
-  return checkInteractions(currentMeds, candidate)
+  if (USE_MOCK) {
+    await wait()
+    return checkInteractions(currentMeds, candidate)
+  }
+
+  const { data } = await client.post('/check', {
+    newId: candidate.id,
+    existingIds: currentMeds.map(drug => drug.id),
+  })
+  return toCheckResult(data, currentMeds)
 }

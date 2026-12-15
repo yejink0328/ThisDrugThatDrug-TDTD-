@@ -18,7 +18,6 @@ const router = createRouter({
     {
       path: '/result',
       name: 'result',
-      meta: { requiresAuth: true }, 
       component: ResultView,
       // 새로고침으로 상태가 사라진 채 들어오면 처음 화면으로 돌려보냅니다.
       beforeEnter: () => {
