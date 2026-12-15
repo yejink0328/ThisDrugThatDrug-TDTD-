@@ -127,7 +127,7 @@ public class AuthController {
 
         if (restoring) memberId = rememberLogin.findMemberId(request);
 
-        if (session == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        if (memberId == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
 
         var member = authService.findMember(memberId);
 
