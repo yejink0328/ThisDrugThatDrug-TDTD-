@@ -31,7 +31,8 @@ watch(
     try {
       const response = await checkCombination(currentMeds, candidate)
       if (active) result.value = response
-    } catch {
+    } catch (error) {
+      console.error('병용 판정 실패:', error)
       if (active) failed.value = true
     } finally {
       if (active) loading.value = false
