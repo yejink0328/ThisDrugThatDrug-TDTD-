@@ -16,18 +16,23 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import com.tdtd.backend.mapper.RememberLoginMapper;
+
+
 
 @Service
 public class RememberLoginService {
     private static final String COOKIE_NAME = "TDTD_REMEMBER";
-    private static final int DAYS = 7;
+    private static final int DAYS = 30;
     private final SecureRandom random = new SecureRandom();
-    private final JdbcTemplate jdbc;
     private final boolean secure;
+    private final RememberLoginMapper rememberLoginMapper;
 
-    public RememberLoginService(JdbcTemplate jdbc,
-            @Value("${app.remember-cookie-secure:true}") boolean secure) {
-        this.jdbc = jdbc;
+    public RememberLoginService(
+        RememberLoginMapper rememberLoginMapper,
+        @Value("${app.remember-cookie-secure:true}") boolean secure
+        ) {
+        this.rememberLoginMapper = rememberLoginMapper;
         this.secure = secure;
     }
 
@@ -35,27 +40,20 @@ public class RememberLoginService {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        jdbc.update("""
-                INSERT INTO remember_login (token_hash, member_id, expires_at)
-                VALUES (?, ?, TIMESTAMPADD(DAY, ?, CURRENT_TIMESTAMP))
-                """, hash(token), memberId, DAYS);
+        rememberLoginMapper.insert(hash(token), memberId, DAYS);
         writeCookie(response, token, Duration.ofDays(DAYS));
     }
 
     public Long findMemberId(HttpServletRequest request) {
         String token = readCookie(request);
         if (token == null) return null;
-        return jdbc.query("""
-                SELECT member_id FROM remember_login
-                WHERE token_hash = ? AND expires_at > CURRENT_TIMESTAMP
-                """, (rs, rowNum) -> rs.getLong("member_id"), hash(token))
-                .stream().findFirst().orElse(null);
+        return rememberLoginMapper.findMemberId(hash(token));
     }
 
     public void revoke(HttpServletRequest request) {
         String token = readCookie(request);
         if (token != null) {
-            jdbc.update("DELETE FROM remember_login WHERE token_hash = ?", hash(token));
+            rememberLoginMapper.deleteByTokenHash(hash(token));
         }
     }
 

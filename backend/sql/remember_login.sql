@@ -9,3 +9,4 @@ CREATE TABLE IF NOT EXISTS remember_login (
     CONSTRAINT fk_remember_login_member FOREIGN KEY (member_id)
         REFERENCES app_member (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
