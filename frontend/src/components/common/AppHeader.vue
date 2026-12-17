@@ -76,7 +76,7 @@ async function signOut() {
           v-else-if="!authLoading && $route.name !== 'login'"
           :to="{ name: 'login' }"
         >
-          <img :src="kakaoLoginImage" alt="카카오 로그인" width="30" />
+          <img :src="kakaoLoginImage" alt="카카오 로그인" width="100" height="50" />
         </RouterLink>
 
         <button
@@ -111,6 +111,7 @@ header {
   align-items: center;
   gap: 12px;
 }
+
 .logo {
   display: block;
   flex: none;
@@ -125,7 +126,7 @@ header {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 2px;
 }
 .badge {
   padding: 4px 8px;

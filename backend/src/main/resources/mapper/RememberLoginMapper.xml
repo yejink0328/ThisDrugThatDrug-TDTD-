@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.tdtd.backend.mapper.RememberLoginMapper">
+
+    <insert id="insert">
+        INSERT INTO remember_login (
+            token_hash,
+            member_id,
+            expires_at
+        )
+        VALUES (
+            #{tokenHash},
+            #{memberId},
+            TIMESTAMPADD(DAY, #{days}, CURRENT_TIMESTAMP)
+        )
+    </insert>
+<!--backend/src/main/java/com/tdtd/backend/mapper/RememberLoginMapper.java와 연결 -->
+    <select id="findMemberId" resultType="java.lang.Long">
+        SELECT member_id
+        FROM remember_login
+        WHERE token_hash = #{tokenHash}
+          AND expires_at > CURRENT_TIMESTAMP
+    </select>
+
+    <delete id="deleteByTokenHash">
+        DELETE FROM remember_login
+        WHERE token_hash = #{tokenHash}
+    </delete>
+
+</mapper>
