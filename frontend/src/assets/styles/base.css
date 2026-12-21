@@ -1,63 +1,267 @@
-* { box-sizing: border-box; border-radius: 0; }
-[hidden] { display: none !important; }
+/* =========================================
+   01. 기본 스타일 초기화
+   ========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
-  background: var(--white);
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  background: var(--bg);
   color: var(--body);
-  font: 400 16px/24px "Noto Sans KR", system-ui, sans-serif;
+
+  font-family: var(--font-family);
+  font-size: var(--font-md);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-normal);
+  letter-spacing: var(--spacing-body);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, p { margin: 0; }
-h1 {
-  font-size: 32px;
-  line-height: 44px;
-  letter-spacing: -.01em;
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+
+/* =========================================
+   02. 타이포그래피
+   ========================================= */
+
+h1,
+h2,
+h3,
+h4 {
   color: var(--ink);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+  letter-spacing: var(--spacing-title);
 }
-h2, h3 { font-size: 20px; line-height: 28px; color: var(--ink); }
 
-button, input { font: inherit; color: inherit; }
-button, a, input { -webkit-tap-highlight-color: transparent; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
-button, a { touch-action: manipulation; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--p500); outline-offset: 2px; }
+h1 {
+  font-size: var(--font-4xl);
+}
 
-p, h1, h2, h3, .med-name, .caption, .empty, button {
+h2 {
+  font-size: var(--font-2xl);
+}
+
+h3 {
+  font-size: var(--font-lg);
+}
+
+h4 {
+  font-size: var(--font-md);
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+.med-name,
+.caption,
+.empty,
+button {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.caption { font-size: 14px; line-height: 20px; color: var(--secondary); }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+.page-title {
+  margin-top: var(--space-6);
+  color: var(--ink);
 }
-.skip {
-  position: fixed;
-  top: 8px;
-  left: 16px;
-  z-index: 60;
-  padding: 12px 16px;
-  background: var(--white);
-  border: 1px solid var(--border);
-  transform: translateY(-200%);
+
+.lead {
+  margin-top: var(--space-2);
+  color: var(--secondary);
+  font-size: var(--font-md);
+  line-height: var(--line-normal);
 }
-.skip:focus { transform: none; }
+
+.caption {
+  color: var(--secondary);
+  font-size: var(--font-sm);
+  line-height: var(--line-normal);
+  letter-spacing: var(--spacing-caption);
+}
+
+.med-name {
+  color: var(--ink);
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+}
+
+
+/* =========================================
+   03. 공통 버튼
+   ========================================= */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--button-height);
+
+  padding: 10px 20px;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+
+  background: var(--p100);
+  color: var(--button-text);
+
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+/* 보조 버튼 */
+
+.button.ghost {
+  background: var(--p50);
+  color: var(--button-text);
+  font-weight: var(--weight-medium);
+}
+
+/* 주요 행동 버튼 */
+
+.button.primary-action {
+  min-height: var(--button-height-lg);
+  padding: 12px 24px;
+
+  font-size: var(--font-lg);
+  font-weight: var(--weight-bold);
+}
+
+/* 마우스를 올렸을 때 */
+
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:disabled):hover {
+    background-color: var(--p600);
+    color: var(--white);
+    border-color: transparent;
+    box-shadow: var(--shadow-button);
+  }
+}
+
+/* 키보드로 선택했을 때 */
+
+.button:not(:disabled):focus-visible {
+  background-color: var(--p600);
+  color: var(--white);
+  box-shadow: var(--shadow-button);
+}
+
+/* 버튼을 누르고 있을 때 */
+
+.button:not(:disabled):active {
+  background-color: var(--p700);
+  color: var(--white);
+  transform: scale(0.98);
+}
+
+/* 비활성화 버튼 */
+
+.button:disabled {
+  background: var(--disabled);
+  color: var(--disabled-text);
+  border-color: transparent;
+
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   04. 공통 아이콘
+   ========================================= */
 
 .icon {
+  display: inline-block;
+
   width: 24px;
   height: 24px;
+
   flex: none;
+
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -65,94 +269,277 @@ p, h1, h2, h3, .med-name, .caption, .empty, button {
   stroke-linejoin: round;
 }
 
-.button {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  background: var(--p500);
-  color: var(--white);
-  font-weight: 700;
-  text-decoration: none;
-}
-.button:hover { box-shadow: inset 0 0 0 2px var(--p300); }
-.ghost {
-  background: var(--white);
-  color: var(--body);
-  border-color: var(--border);
-  font-weight: 500;
-}
-.ghost:hover { background: var(--p50); box-shadow: none; }
-
 .icon-button {
-  width: 44px;
-  height: 44px;
-  padding: 8px;
   display: inline-grid;
   place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
   flex: none;
+
+  border: 0;
+  border-radius: var(--radius-circle);
+
   background: transparent;
-  border: 1px solid transparent;
-  color: var(--body);
-}
-.icon-button:hover { background: var(--p50); }
+  color: var(--secondary);
 
-@media (max-width: 560px) {
-  h1 { font-size: 26px; line-height: 36px; }
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition: none !important;
-    scroll-behavior: auto !important;
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:not(:disabled):hover {
+    background-color: var(--p600);
+    color: var(--white);
   }
 }
 
-/* 판정 단계별 색상 변수 (LevelTag, ResultSummary, PairCard가 함께 사용) */
+.icon-button:not(:disabled):focus-visible {
+  background-color: var(--p600);
+  color: var(--white);
+}
+
+.icon-button:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.icon-button:disabled {
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   05. 공통 카드
+   ========================================= */
+
+.panel {
+  min-width: 0;
+
+  padding: var(--card-padding);
+
+  background: var(--white);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+
+  box-shadow: var(--shadow-card);
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+
+/* =========================================
+   06. 공통 입력창
+   ========================================= */
+
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--input-height);
+
+  padding: 12px 16px;
+
+  background: var(--white);
+  color: var(--ink);
+
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-md);
+
+  font-size: var(--font-md);
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+  border-color: var(--p500);
+  box-shadow: var(--shadow-focus);
+}
+
+input:disabled,
+textarea:disabled {
+  background: var(--surface);
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   07. 빈 화면 및 안내 문구
+   ========================================= */
+
+.empty {
+  padding: var(--space-6) var(--space-4);
+
+  background: transparent;
+  color: var(--secondary);
+
+  border: 0;
+  border-radius: var(--radius-lg);
+
+  font-size: 15px;
+  line-height: var(--line-normal);
+  text-align: center;
+}
+
+
+/* =========================================
+   08. 병용 주의사항 등급
+   ========================================= */
+
+/* 위험 */
+
 .dg {
   --level: var(--danger);
   --light: var(--danger-light);
   --text: var(--danger-text);
 }
+
+/* 주의 필요 */
+
 .wn {
   --level: var(--warning);
   --light: var(--warning-light);
   --text: var(--warning-text);
 }
+
+/* 참고 */
+
 .ca {
   --level: var(--caution);
   --light: var(--caution-light);
   --text: var(--caution-text);
 }
+
+/* 주의 정보 없음 */
+
 .ok {
-  --level: var(--success);
-  --light: var(--success-light);
-  --text: var(--success-text);
+  --level: var(--unknown);
+  --light: var(--unknown-light);
+  --text: var(--unknown-text);
 }
 
-/* 등록 화면과 결과·저장 화면이 함께 쓰는 스타일 */
-.lead { margin-top: 8px; color: var(--secondary); }
-.page-title { margin-top: 32px; }
+/* 결과 배너 */
 
-.panel {
-  min-width: 0;
-  padding: 24px;
+.panel.result-tone {
+  background: var(--light, var(--surface));
+  color: var(--text, var(--body));
+
+  border-radius: var(--radius-xl);
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   09. 접근성
+   ========================================= */
+
+:focus-visible {
+  outline: 3px solid var(--p500);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+
+  border: 0;
+}
+
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 16px;
+
+  z-index: var(--z-toast);
+
+  padding: 12px 16px;
+
   background: var(--white);
+  color: var(--ink);
+
   border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  transform: translateY(-200%);
 }
 
-.med-name { font-weight: 500; color: var(--ink); }
-
-.empty {
-  padding: 16px;
-  border: 1px dashed var(--border);
-  text-align: center;
-  color: var(--secondary);
+.skip:focus {
+  transform: none;
 }
 
-@media (max-width: 560px) {
-  .panel { padding: 16px; }
+
+/* =========================================
+   10. 모바일 공통 스타일
+   ========================================= */
+
+@media (max-width: 767px) {
+  .page-title {
+    margin-top: var(--space-5);
+  }
+
+  .lead {
+    font-size: 15px;
+  }
+
+  .button {
+    padding: 10px 18px;
+  }
+
+  .button.primary-action {
+    font-size: 17px;
+  }
+
+  .empty {
+    padding: var(--space-5) var(--space-3);
+    font-size: var(--font-sm);
+  }
+}
+
+
+/* =========================================
+   11. 모션 최소화 설정
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
