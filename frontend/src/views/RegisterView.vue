@@ -8,6 +8,7 @@ import kakaoLoginImage from '@/assets/kakao/kakao_login_light.png'  //로그인�
 import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
+import AppIcon from '@/components/common/AppIcon.vue'
 import NoticeBox from '@/components/common/NoticeBox.vue'
 
 const router = useRouter()
@@ -86,27 +87,51 @@ async function signOut() {
 
 <template>
   <section aria-labelledby="register-title">
+    <!-- 메인 배너 -->
     <div class="hero">
+
+      <!-- 배너 문구 -->
       <div class="hero-copy">
-        <h1 id="register-title" tabindex="-1">이 약, 같이 먹어도 될까요?</h1>
-        <p class="lead">
-          지금 먹는 약과 함께 먹을지 고민하는 약을 등록하면 병용 여부를 확인해 드려요.
+
+        <div class="hero-tag">
+          <AppIcon
+            name="pill"
+            :size="16"
+          />
+
+          <span>약물 병용 정보</span>
+        </div>
+
+        <h1
+          id="register-title"
+          class="hero-title"
+          tabindex="-1"
+        >
+          약을 함께 복용할 때,
+          <span>주의할 점은?</span>
+        </h1>
+
+        <p class="hero-description">
+          현재 복용약과 비교할 약을 선택하면 조합별 주의사항을 알려드려요.
         </p>
-      </div>
-      
-      <!-- 로그인 -->
-      <p v-if="authLoading" role="status">
-        로그인 상태 확인 중…
-      </p>
 
-      <div v-else-if="auth.isLoggedIn">
-      
       </div>
 
 
-      <MedicalCenterBadge />
-      
-    </div>
+  <!-- 로그인 상태 안내 -->
+  <p
+    v-if="authLoading"
+    class="sr-only"
+    role="status"
+  >
+    로그인 상태 확인 중
+  </p>
+
+
+  <!-- 알약 캐릭터 -->
+  <MedicalCenterBadge class="hero-mascot" />
+
+</div>
 
     <div class="registration-grid">
       <section class="panel" aria-labelledby="current-heading">
@@ -178,19 +203,239 @@ async function signOut() {
 </template>
 
 <style scoped>
+/* =========================================
+   01. 메인 배너
+   ========================================= */
+
 .hero {
+  position: relative;
+  isolation: isolate;
+
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 48px;
+
+  width: 100%;
+  min-height: 202px;
+
+  margin-bottom: var(--space-6);
+
+  padding: 34px 46px;
+
+  background: var(--gradient-hero);
+  border-radius: var(--radius-hero);
+
+  overflow: hidden;
 }
+
+
+/* =========================================
+   02. 배너 텍스트 영역
+   ========================================= */
+
 .hero-copy {
-  flex: 1 1 440px;
+  position: relative;
+  z-index: 1;
+
+  width: calc(100% - 320px);
   min-width: 0;
-  max-width: 720px;
 }
+
+
+/* =========================================
+   03. 배너 태그
+   ========================================= */
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  width: fit-content;
+
+  padding: 5px 12px;
+
+  background: rgba(255, 255, 255, 0.72);
+  color: #4845cf;
+
+  border-radius: var(--radius-sm);
+
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+
+/* =========================================
+   04. 배너 제목
+   ========================================= */
+
+.hero-title {
+  margin-top: var(--space-2);
+
+  color: var(--ink);
+
+  font-size: var(--font-hero);
+  font-weight: var(--weight-extrabold);
+  line-height: 1.35;
+  letter-spacing: var(--spacing-title);
+
+  word-break: keep-all;
+}
+
+.hero-title span {
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   05. 배너 설명
+   ========================================= */
+
+.hero-description {
+  margin-top: 6px;
+
+  color: #49577c;
+
+  font-size: 17px;
+  font-weight: var(--weight-regular);
+  line-height: 1.6;
+
+  word-break: keep-all;
+}
+
+
+/* =========================================
+   06. 캐릭터 위치
+   ========================================= */
+
+.hero-mascot {
+  position: absolute;
+
+  top: 50%;
+  right: 46px;
+
+  z-index: 0;
+
+  transform: translateY(-50%);
+
+  transform-origin: right center;
+}
+
+
+/* =========================================
+   07. 태블릿
+   ========================================= */
+
+@media (max-width: 1023px) {
+  .hero {
+    min-height: 190px;
+
+    padding: 28px 32px;
+  }
+
+  .hero-copy {
+    width: calc(100% - 245px);
+  }
+
+  .hero-title {
+    font-size: 30px;
+  }
+
+  .hero-description {
+    font-size: var(--font-md);
+  }
+
+  .hero-mascot {
+    right: 28px;
+
+    transform: translateY(-50%) scale(0.78);
+  }
+}
+
+
+/* =========================================
+   08. 모바일
+   ========================================= */
+
+@media (max-width: 767px) {
+  .hero {
+    display: block;
+
+    min-height: 0;
+
+    padding: 22px 20px;
+
+    margin-bottom: var(--space-4);
+  }
+
+  .hero-copy {
+    width: 100%;
+  }
+
+  .hero-tag {
+    padding: 5px 10px;
+
+    font-size: 13px;
+  }
+
+  .hero-title {
+    max-width: calc(100% - 105px);
+
+    margin-top: var(--space-3);
+
+    font-size: var(--font-hero);
+    line-height: 1.36;
+  }
+
+  .hero-title span {
+    display: block;
+  }
+
+  .hero-description {
+    margin-top: var(--space-3);
+
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .hero-mascot {
+    top: 38px;
+    right: 3px;
+
+    transform: scale(0.44);
+    transform-origin: right top;
+  }
+}
+
+
+/* =========================================
+   09. 소형 모바일
+   ========================================= */
+
+@media (max-width: 375px) {
+  .hero {
+    padding: 20px 16px;
+  }
+
+  .hero-title {
+    max-width: calc(100% - 92px);
+
+    font-size: 21px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+  }
+
+  .hero-mascot {
+    top: 38px;
+    right: 0;
+
+    transform: scale(0.36);
+  }
+}
+
 .registration-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
@@ -243,20 +488,14 @@ async function signOut() {
 }
 
 @media (max-width: 560px) {
-  .hero {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 24px;
-  }
-  .hero-copy {
-    flex: auto;
-    max-width: 100%;
-  }
-  .medical-center {
-    align-self: flex-end;
-  }
   .panel-heading {
     gap: 8px;
+  }
+}
+/* 초소형 모바일 대응 */
+@media (max-width: 350px) {
+  .hero-title {
+    font-size: 19px;
   }
 }
 </style>
