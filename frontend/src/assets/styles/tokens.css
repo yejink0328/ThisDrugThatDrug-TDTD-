@@ -1,27 +1,309 @@
 :root {
-  --p50: #EEF0FF;
-  --p100: #DDE1FF;
-  --p300: #B7BDFC;
-  --p500: #5968E8;
-  --white: #FFFFFF;
-  --bg: #F8F8FA;
-  --surface: #F2F2F5;
-  --border: #E7E7EB;
-  --disabled: #B8B8C0;
-  --secondary: #696974;
-  --body: #44444F;
-  --ink: #202027;
-  --danger: #D94B68;
-  --danger-light: #FFF1F4;
-  --danger-text: #AD2949;
-  --warning: #F7C948;
-  --warning-light: #FFF8DB;
-  --warning-text: #8A6400;
-  --warning-border: #F1D36A;
-  --success: #27846F;
-  --success-light: #EAF7F1;
-  --success-text: #19624F;
-  --caution: #7167C9;
-  --caution-light: #F3F1FF;
-  --caution-text: #5347AC;
+  /* =========================================
+     01. 브랜드 컬러
+     ========================================= */
+
+  --p50: #eef0ff;
+  --p100: #e2e7ff;
+  --p200: #d9dfff;
+  --p300: #b7bdfc;
+  --p400: #8585f7;
+  --p500: #514eef;
+  --p600: #4731bc;
+  --p700: #443ba0;
+
+  /* 민트 포인트 컬러 */
+  --mint: #008573;
+  --mint-light: #e1f8f4;
+  --mint-text: #006b5d;
+
+
+  /* =========================================
+     02. 배경 및 테두리
+     ========================================= */
+
+  --white: #ffffff;
+
+  --bg: #f5f7fc;
+  --surface: #f2f4f9;
+  --surface-light: #f9fafe;
+
+  --border: #e1e6f1;
+  --border-input: #d8dfec;
+  --border-soft: #edf0f6;
+
+  --disabled: #dce2ed;
+  --disabled-text: #68728d;
+
+  --overlay: rgba(18, 32, 66, 0.4);
+
+
+  /* =========================================
+     03. 글자 색상
+     ========================================= */
+
+  --ink: #182342;
+  --body: #354561;
+  --secondary: #556480;
+  --muted: #64708a;
+  --placeholder: #687890;
+
+  --button-text: #202d5a;
+
+
+  /* =========================================
+     04. 병용 주의사항 등급
+     ========================================= */
+
+  /* 위험 */
+  --danger: #e24b66;
+  --danger-light: #fff0f2;
+  --danger-text: #b32343;
+  --danger-border: #f4d7df;
+
+  /* 주의 필요 */
+  --warning: #f7c948;
+  --warning-light: #fff4df;
+  --warning-text: #8a5006;
+  --warning-border: #f1d36a;
+
+  /* 참고 */
+  --caution: #7167c9;
+  --caution-light: #f0efff;
+  --caution-text: #4938ae;
+  --caution-border: #dbd8fb;
+
+  /* 주의 정보 없음 */
+  --unknown: #7c8ea9;
+  --unknown-light: #eaf0f9;
+  --unknown-text: #384e70;
+
+  /* 일반적인 작업 성공 안내 */
+  --success: #27846f;
+  --success-light: #eaf7f1;
+  --success-text: #19624f;
+
+  /* 조회 범위 안내 */
+  --scope-text: #176274;
+
+
+  /* =========================================
+     05. 그라데이션
+     ========================================= */
+
+  --gradient-hero: linear-gradient(
+    110deg,
+    #e7ebff 0%,
+    #e1e7ff 60%,
+    #d3d9ff 100%
+  );
+
+  --gradient-button: linear-gradient(
+    110deg,
+    #e7ebff 0%,
+    #d9dfff 100%
+  );
+
+
+  /* =========================================
+     06. 폰트
+     ========================================= */
+
+  --font-family:
+    "Noto Sans KR",
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    system-ui,
+    sans-serif;
+
+  /* 글씨 크기 */
+  --font-xs: 12px;
+  --font-sm: 14px;
+  --font-md: 16px;
+  --font-lg: 18px;
+  --font-xl: 20px;
+  --font-2xl: 22px;
+  --font-3xl: 26px;
+  --font-4xl: 32px;
+  --font-hero: 36px;
+
+  /* 글씨 굵기 */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* 줄 간격 */
+  --line-tight: 1.35;
+  --line-normal: 1.55;
+  --line-relaxed: 1.7;
+
+  /* 자간 */
+  --spacing-title: -0.02em;
+  --spacing-body: 0;
+  --spacing-caption: 0.01em;
+
+
+  /* =========================================
+     07. 여백
+     ========================================= */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-11: 44px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+
+  /* =========================================
+     08. 모서리 둥글기
+     ========================================= */
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-card: 22px;
+  --radius-hero: 28px;
+  --radius-full: 999px;
+  --radius-circle: 50%;
+
+
+  /* =========================================
+     09. 그림자
+     ========================================= */
+
+  --shadow-card:
+    0 5px 14px rgba(41, 57, 117, 0.04);
+
+  --shadow-hover:
+    0 8px 20px rgba(41, 57, 117, 0.08);
+
+  --shadow-button:
+    0 4px 12px rgba(71, 49, 188, 0.15);
+
+  --shadow-dropdown:
+    0 12px 32px rgba(24, 32, 67, 0.12);
+
+  --shadow-modal:
+    0 20px 60px rgba(18, 32, 66, 0.18);
+
+  --shadow-focus:
+    0 0 0 3px rgba(81, 78, 239, 0.12);
+
+
+  /* =========================================
+     10. 레이아웃
+     ========================================= */
+
+  --content-width: 1060px;
+  --page-padding: 24px;
+
+  --header-height: 80px;
+
+  --card-padding: 28px;
+  --card-gap: 22px;
+
+  --sidebar-width: 420px;
+
+  --button-height: 44px;
+  --button-height-lg: 52px;
+
+  --input-height: 56px;
+
+
+  /* =========================================
+     11. 애니메이션
+     ========================================= */
+
+  --transition-fast: 0.16s ease;
+  --transition-normal: 0.24s ease;
+  --transition-slow: 0.32s ease;
+
+
+  /* =========================================
+     12. 화면 레이어 순서
+     ========================================= */
+
+  --z-dropdown: 10;
+  --z-header: 20;
+  --z-overlay: 30;
+  --z-sidebar: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+
+/* =========================================
+   태블릿
+   ========================================= */
+
+@media (max-width: 1023px) {
+  :root {
+    --page-padding: 20px;
+
+    --header-height: 72px;
+
+    --card-padding: 24px;
+    --card-gap: 18px;
+
+    --font-hero: 32px;
+    --font-4xl: 28px;
+  }
+}
+
+
+/* =========================================
+   모바일
+   ========================================= */
+
+@media (max-width: 767px) {
+  :root {
+    --page-padding: 16px;
+
+    --header-height: 68px;
+
+    --card-padding: 20px;
+    --card-gap: 16px;
+
+    --radius-card: 18px;
+    --radius-hero: 21px;
+
+    --font-hero: 24px;
+    --font-4xl: 25px;
+    --font-3xl: 22px;
+    --font-2xl: 20px;
+
+    --input-height: 50px;
+
+    --sidebar-width: min(92vw, 420px);
+  }
+}
+
+
+/* =========================================
+   소형 모바일
+   ========================================= */
+
+@media (max-width: 375px) {
+  :root {
+    --page-padding: 12px;
+
+    --card-padding: 16px;
+    --card-gap: 14px;
+
+    --font-hero: 22px;
+    --font-4xl: 23px;
+    --font-2xl: 19px;
+  }
 }
