@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 어떤 mapper 인터페이스와연결할지 지정 -->
+<mapper namespace="com.tdtd.backend.mapper.SavedCombinationMapper">
+
+<!-- 조합명과 회원 ID를 저장하고 생성된 조합 ID를 Java 객체에 넣음 -->
+    <insert id="insert"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="id">
+        INSERT INTO saved_combination (member_id, name)
+        VALUES (#{memberId}, #{name})
+    </insert>
+
+<!-- 	해당 조합에 포함되는 약 한 개를 저장 -->
+    <insert id="insertMedicine">
+        INSERT INTO saved_combination_medicine (
+            combination_id, drug_id, name, ingredient, sort_order
+        )
+        VALUES (
+            #{combinationId},
+            #{medicine.drugId},
+            #{medicine.name},
+            #{medicine.ingredient},
+            #{medicine.sortOrder}
+        )
+    </insert>
+
+<!-- 로그인한 회원의 조합 목록을 최신순으로 조회 -->
+    <select id="findAllByMemberId"
+            resultType="com.tdtd.backend.domain.SavedCombination">
+        SELECT id, member_id, name, saved_at
+        FROM saved_combination
+        WHERE member_id = #{memberId}
+        ORDER BY saved_at DESC, id DESC
+    </select>
+
+<!-- 	해당 회원 소유의 조합 한 개를 조회 -->
+    <select id="findById"
+            resultType="com.tdtd.backend.domain.SavedCombination">
+        SELECT id, member_id, name, saved_at
+        FROM saved_combination
+        WHERE member_id = #{memberId}
+          AND id = #{id}
+    </select>
+
+<!-- 	조합에 들어 있는 약 목록을 저장한 순서대로 조회 -->
+    <select id="findMedicines"
+            resultType="com.tdtd.backend.domain.SavedMedicine">
+        SELECT m.drug_id, m.name, m.ingredient, m.sort_order
+        FROM saved_combination_medicine m
+        JOIN saved_combination c ON c.id = m.combination_id
+        WHERE c.member_id = #{memberId}
+          AND c.id = #{id}
+        ORDER BY m.sort_order
+    </select>
+
+<!-- 	해당 회원이 같은 조합명을 사용 중인지 확인 -->
+    <select id="countByName" resultType="int">
+        SELECT COUNT(*)
+        FROM saved_combination
+        WHERE member_id = #{memberId}
+          AND name = #{name}
+    </select>
+
+<!-- 이름·순서와 관계없이 같은 약 구성의 조합이 있는지 확인 -->
+    <select id="findSameComposition"
+            resultType="com.tdtd.backend.domain.SavedCombination">
+        SELECT c.id, c.member_id, c.name, c.saved_at
+        FROM saved_combination c
+        WHERE c.member_id = #{memberId}
+          AND (
+              SELECT COUNT(*)
+              FROM saved_combination_medicine m
+              WHERE m.combination_id = c.id
+          ) = #{count}
+          AND NOT EXISTS (
+              SELECT 1
+              FROM saved_combination_medicine m
+              WHERE m.combination_id = c.id
+                AND m.drug_id NOT IN
+                <foreach collection="drugIds" item="drugId"
+                         open="(" separator="," close=")">
+                    #{drugId}
+                </foreach>
+          )
+        ORDER BY c.id
+        LIMIT 1
+    </select>
+
+<!-- 	해당 회원 소유의 조합을 삭제 -->
+    <delete id="deleteById">
+        DELETE FROM saved_combination
+        WHERE member_id = #{memberId}
+          AND id = #{id}
+    </delete>
+
+</mapper>

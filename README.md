@@ -31,6 +31,15 @@ npm run dev
 
 -> 브라우저에서 헤더와 임시 화면이 보이면 준비 완료
 
+## 전체 프로젝트 시작방법
+1) 터미널에 다음 실행
+cd backend
+.\mvnw.cmd spring-boot:run
+
+2) 새 터미널 열고 다음 실행
+cd frontend
+npm run dev
+
 #### 각자 브랜치를 만들어서 작업:
   김예진 (등록 화면) git checkout -b feature/register
   전제은 (결과·저장 화면) git checkout -b feature/result
