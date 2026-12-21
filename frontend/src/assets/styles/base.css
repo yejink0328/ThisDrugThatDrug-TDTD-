@@ -543,3 +543,49 @@ textarea:disabled {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* =========================================
+   모바일 화면 및 접근성 보완
+   ========================================= */
+
+html {
+  scroll-padding-top: calc(var(--header-height) + 16px);
+}
+
+button,
+a,
+input,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+summary {
+  touch-action: manipulation;
+}
+
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="password"],
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* 긴 문자열로 인한 레이아웃 깨짐 방지 */
+
+.panel {
+  min-width: 0;
+}
+
+/* 키보드 사용자 포커스 */
+
+summary:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--p500);
+  outline-offset: 3px;
+}
