@@ -4,6 +4,7 @@ import { checkCombination } from '@/api/drugApi'
 import NoticeBox from '@/components/common/NoticeBox.vue'
 import ResultSummary from '@/components/result/ResultSummary.vue'
 import PairCard from '@/components/result/PairCard.vue'
+import AiExplainCard from '@/components/result/AiExplainCard.vue'
 import SaveForm from '@/components/result/SaveForm.vue'
 import { useSavedStore } from '@/stores/useSavedStore'
 import { useToastStore } from '@/stores/useToastStore'
@@ -84,12 +85,14 @@ function save(name) {
           :pair="pair"
           :candidate-name="med.candidate.name"
         />
+        <AiExplainCard :current-meds="med.currentMeds" :candidate="med.candidate" />
       </template>
       <p v-else class="empty">검사 결과를 보려면 복용 중인 약과 새로 먹으려는 약을 선택해 주세요.</p>
     </div>
     <SaveForm v-if="med.currentMeds.length" @save="save" />
-    <NoticeBox title="시연용 샘플 결과">
-      실제 복약 판단에 사용하지 마세요. 복용 전 의사·약사와 상담해 주세요.
+    <NoticeBox title="이 결과는 참고용이에요">
+      식약처 DUR 정보를 바탕으로 한 안내예요. 제형·용량·복용 방법은 구분하지 않아요.
+      실제 복약 판단에 사용하지 말고, 복용 전 의사·약사와 상담해 주세요.
     </NoticeBox>
   </section>
 </template>

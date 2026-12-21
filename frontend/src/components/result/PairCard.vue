@@ -15,11 +15,11 @@ defineProps({
     :class="pair.level"
   >
     <div class="pair-top">
-      <span v-if="pair.level === 'ok'" class="unconfirmed-tag">시연용 데이터에 해당 조합의 주의 정보가 없어요.</span>
+      <span v-if="pair.level === 'ok'" class="unconfirmed-tag">DUR 정보에서는 해당되지 않아요.</span>
       <LevelTag v-else :level="pair.level" />
       <h3 class="med-name">{{ pair.medicine.name }} + {{ candidateName }}</h3>
     </div>
-    <p v-if="pair.level === 'ok'">이 조합의 실제 복용 안전성은 확인되지 않았어요.</p>
+    <p v-if="pair.level === 'ok'">이 조합이 안전하다는 뜻은 아니에요. 복용 전 의사·약사와 상담해 주세요.</p>
     <p v-else>{{ pair.message }}</p>
   </article>
 </template>

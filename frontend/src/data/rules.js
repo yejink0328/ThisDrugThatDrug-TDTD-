@@ -3,7 +3,7 @@ export const LEVELS = {
   dg: { label: '위험', rank: 3, title: '함께 먹지 않는 것이 좋아요' },
   wn: { label: '주의 필요', rank: 2, title: '먹기 전에 확인이 필요해요' },
   ca: { label: '참고', rank: 1, title: '참고할 내용이 있어요' },
-  ok: { label: '문제 없음', rank: 0, title: '알려진 문제는 없어요' },
+  ok: { label: '해당 사항 없음', rank: 0, title: 'DUR 정보에서는 해당되지 않아요' },
 }
 
 // a, b: 약의 tag / level: 위험 단계 / message: 화면에 보여줄 설명

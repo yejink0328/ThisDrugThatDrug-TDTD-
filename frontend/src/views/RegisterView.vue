@@ -170,9 +170,9 @@ async function signOut() {
       </section>
     </div>
 
-    <NoticeBox title="샘플 판정은 실제 복용 안전성을 보장하지 않아요.">
-      이 앱은 샘플 약 정보로 동작하는 시안이에요. 실제 복용 판단은 반드시
-      의사·약사와 상담해 주세요.
+    <NoticeBox title="이 결과는 복용 안전성을 보장하지 않아요.">
+      이 앱은 식약처 DUR 정보를 바탕으로 한 참고용 안내예요. 제형·용량·복용 방법은 구분하지 않아요.
+      실제 복용 판단은 반드시 의사·약사와 상담해 주세요.
     </NoticeBox>
   </section>
 </template>
