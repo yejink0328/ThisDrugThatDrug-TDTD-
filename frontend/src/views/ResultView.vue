@@ -164,6 +164,7 @@ function save(name) {
           <!-- 현재 복용약 저장 -->
           <SaveForm
             :medicines="med.currentMeds"
+            :candidate-name="med.candidate.name"
             @save="save"
           />
         </div>
