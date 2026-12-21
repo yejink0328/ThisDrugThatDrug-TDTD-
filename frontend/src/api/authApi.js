@@ -8,8 +8,9 @@ const authClient = axios.create({
   timeout: 10000,
 })
 
-export function startKakaoLogin() {
-  window.location.assign('/api/auth/kakao')
+export function startKakaoLogin(remember = false) {
+  const query = remember === true ? '?remember=true' : ''
+  window.location.assign(`/api/auth/kakao${query}`)
 }
 
 export async function getLoginMember() {
