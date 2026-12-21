@@ -4,6 +4,10 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/common/AppHeader.vue'
 import AppToast from '@/components/common/AppToast.vue'
 import SavedSidebar from '@/components/saved/SavedSidebar.vue'
+import { useSavedStore } from '@/stores/useSavedStore'
+
+// 로그인 상태가 바뀔 때 회원별 목록을 초기화하고 다시 조회합니다.
+useSavedStore()
 
 const route = useRoute()
 const sidebarOpen = ref(false)

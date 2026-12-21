@@ -8,6 +8,7 @@ import SaveForm from '@/components/result/SaveForm.vue'
 import { useSavedStore } from '@/stores/useSavedStore'
 import { useToastStore } from '@/stores/useToastStore'
 import { useMedStore } from '@/stores/useMedStore'
+import { useAuthStore } from '@/stores/useAuthStore'
 const med = useMedStore()
 const result = ref(null)
 const loading = ref(false)
@@ -44,13 +45,26 @@ watch(
 // 복용약 저장
 const saved = useSavedStore()
 const toast = useToastStore()
+const auth = useAuthStore()
+const saving = ref(false)
 
-function save(name) {
+async function save(name) {
+  if (!auth.isLoggedIn) {
+    toast.show('로그인 후 저장할 수 있어요.')
+    return
+  }
+  if (saving.value) return
   if (!result.value?.pairs.length || !med.candidate) return
-  const status = saved.addRecord(med.currentMeds, name)
-  if (status === 'duplicate') toast.show('이미 사용 중인 저장명입니다.')
-  if (status === 'added') {
-    toast.show(saved.memoryOnly ? '현재 복용약을 임시 저장했어요.' : '현재 복용약을 저장했어요.')
+  saving.value = true
+  try {
+    const status = await saved.addRecord(med.currentMeds, name)
+    if (status === 'duplicate') toast.show('같은 이름 또는 구성의 조합이 이미 있어요.')
+    if (status === 'unauthorized') toast.show('로그인 후 저장할 수 있어요.')
+    if (status === 'added') toast.show('현재 복용약을 저장했어요.')
+  } catch {
+    toast.show('저장하지 못했어요. 다시 시도해 주세요.')
+  } finally {
+    saving.value = false
   }
 }
 </script>
@@ -163,10 +177,17 @@ function save(name) {
 
           <!-- 현재 복용약 저장 -->
           <SaveForm
+            v-if="auth.isLoggedIn"
             :medicines="med.currentMeds"
             :candidate-name="med.candidate.name"
+            :saving="saving"
             @save="save"
           />
+          <aside v-else class="panel save-panel">
+            <h2>현재 복용약 저장</h2>
+            <p>로그인 후 저장할 수 있어요.</p>
+            <RouterLink class="button" :to="{ name: 'login' }">로그인하기</RouterLink>
+          </aside>
         </div>
       </template>
 

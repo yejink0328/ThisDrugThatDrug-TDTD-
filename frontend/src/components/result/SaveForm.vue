@@ -4,6 +4,7 @@ import AppIcon from '@/components/common/AppIcon.vue'
 
 defineProps({
   medicines: { type: Array, required: true },
+  saving: { type: Boolean, default: false },
   candidateName: {type: String, default: '',},
 })
 
@@ -82,13 +83,13 @@ function submit() {
           aria-hidden="true"
         />
       </RouterLink>
-      <button ref="submitButton" class="button save-button" type="submit" :disabled="!medicines.length">
+      <button ref="submitButton" class="button save-button" type="submit" :disabled="saving || !medicines.length">
         <AppIcon
           name="bookmark"
           :size="18"
           aria-hidden="true"
         />
-        저장하기
+        {{ saving ? '저장 중…' : '저장하기' }}
       </button>
     </div>
   </form>

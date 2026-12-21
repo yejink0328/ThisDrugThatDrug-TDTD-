@@ -7,6 +7,9 @@ import com.tdtd.backend.mapper.DrugMapper;
 import com.tdtd.backend.mapper.MemberMapper;
 import com.tdtd.backend.mapper.SavedCombinationMapper;
 import java.util.HashSet;
+import java.time.LocalDateTime;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -42,6 +45,25 @@ public class SavedCombinationService {
 
     public enum DuplicateKind {
         NAME, COMPOSITION
+    }
+
+    public record CombinationResponse(Long id, String name, LocalDateTime savedAt,
+            List<SavedMedicine> medicines) {}
+
+    @Transactional(readOnly = true)
+    public List<CombinationResponse> list(Long memberId) {
+        return combinations.findAllByMemberId(memberId).stream()
+                .map(c -> new CombinationResponse(c.getId(), c.getName(), c.getSavedAt(),
+                        combinations.findMedicines(memberId, c.getId())))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CombinationResponse get(Long memberId, Long id) {
+        var c = combinations.findById(memberId, id);
+        if (c == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return new CombinationResponse(c.getId(), c.getName(), c.getSavedAt(),
+                combinations.findMedicines(memberId, id));
     }
 
     public static class DuplicateCombinationException

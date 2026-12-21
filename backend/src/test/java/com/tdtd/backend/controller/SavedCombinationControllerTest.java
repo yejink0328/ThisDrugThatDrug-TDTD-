@@ -1,0 +1,76 @@
+package com.tdtd.backend.controller;
+
+import com.tdtd.backend.service.SavedCombinationService;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.web.server.ResponseStatusException;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class SavedCombinationControllerTest {
+    private final SavedCombinationService service = mock(SavedCombinationService.class);
+    private final SavedCombinationController controller = new SavedCombinationController(service, "http://localhost:5173");
+
+    private MockHttpServletRequest signedIn(long memberId) {
+        var request = new MockHttpServletRequest();
+        request.getSession().setAttribute("LOGIN_MEMBER_ID", memberId);
+        return request;
+    }
+
+    @Test
+    void rejectsAllAnonymousOperations() {
+        var request = new MockHttpServletRequest();
+        assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(ResponseStatusException.class,
+                () -> controller.list(request, new MockHttpServletResponse())).getStatusCode());
+        assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(ResponseStatusException.class,
+                () -> controller.save(request, "http://localhost:5173",
+                        new SavedCombinationController.SaveRequest("test", List.of("drug")))).getStatusCode());
+        assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(ResponseStatusException.class,
+                () -> controller.delete(request, "http://localhost:5173", 1L)).getStatusCode());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void listsOnlySessionMemberAndDisablesCaching() {
+        when(service.list(7L)).thenReturn(List.of());
+        var response = new MockHttpServletResponse();
+        controller.list(signedIn(7L), response);
+        verify(service).list(7L);
+        assertEquals("no-store", response.getHeader("Cache-Control"));
+    }
+
+    @Test
+    void savesUsingSessionMember() {
+        var combination = new com.tdtd.backend.domain.SavedCombination();
+        combination.setId(3L);
+        when(service.save(7L, "test", List.of("drug")))
+                .thenReturn(new SavedCombinationService.SaveResult(combination, false));
+        controller.save(signedIn(7L), "http://localhost:5173",
+                new SavedCombinationController.SaveRequest("test", List.of("drug")));
+        verify(service).save(7L, "test", List.of("drug"));
+        verify(service).get(7L, 3L);
+    }
+
+    @Test
+    void cannotDeleteAnotherMembersRecord() {
+        when(service.delete(8L, 3L)).thenReturn(false);
+        var error = assertThrows(ResponseStatusException.class,
+                () -> controller.delete(signedIn(8L), "http://localhost:5173", 3L));
+        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(service).delete(8L, 3L);
+    }
+
+    @Test
+    void rejectsWritesFromOtherOrigins() {
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> controller.delete(signedIn(7L), "https://other.example", 3L)).getStatusCode());
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> controller.save(signedIn(7L), null,
+                        new SavedCombinationController.SaveRequest("test", List.of("drug")))).getStatusCode());
+        verifyNoInteractions(service);
+    }
+}

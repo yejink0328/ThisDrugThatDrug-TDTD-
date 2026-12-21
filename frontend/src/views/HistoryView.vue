@@ -48,7 +48,12 @@ const drawerList = ref(null)
 // 삭제된 버튼 대신 다음 기록의 삭제 버튼 또는 화면 제목에 포커스를 둡니다.
 async function remove(id, fromDrawer = false) {
   const index = saved.records.findIndex(record => record.id === id)
-  saved.removeRecord(id)
+  try {
+    if (!await saved.removeRecord(id)) return
+  } catch {
+    toast.show('삭제하지 못했어요. 다시 시도해 주세요.')
+    return
+  }
   toast.show('저장한 조합을 삭제했어요.')
   await nextTick()
   const container = fromDrawer ? drawerList.value : list.value
@@ -66,17 +71,16 @@ async function remove(id, fromDrawer = false) {
   </div>
 
   <!-- 임시 저장 안내 -->
-    <div v-if="saved.memoryOnly" class="storage-note" role="status">
+    <div v-if="saved.loading || saved.failed" class="storage-note" role="status">
       <AppIcon
         name="info"
         :size="20"
         aria-hidden="true"
       />
       <p>
-        지금은 임시 저장만 가능해요.
-        새로고침하거나 창을 닫으면
-        저장 내역이 사라질 수 있어요.
+        {{ saved.loading ? '저장 내역을 불러오는 중이에요.' : '저장 내역을 불러오지 못했어요.' }}
       </p>
+      <button v-if="saved.failed" class="button" @click="saved.fetchRecords()">다시 시도</button>
     </div>
     <!-- 저장한 약 조합 목록 -->
     <div ref="list" class="saved-grid">
@@ -88,7 +92,7 @@ async function remove(id, fromDrawer = false) {
         @load="load"
         @remove="remove($event)"
       />
-      <div v-if="!saved.records.length" class="panel history-empty">
+      <div v-if="!saved.loading && !saved.failed && !saved.records.length" class="panel history-empty">
         <span class="empty-bookmark" aria-hidden="true">
           <AppIcon name="bookmark" :size="32" />
         </span>
@@ -131,10 +135,11 @@ async function remove(id, fromDrawer = false) {
     
     <!-- 사이드바-->
     <div v-else ref="drawerList" class="tdtd-drawer-records">
-      <p v-if="saved.memoryOnly" class="storage-note" role="status">
-        이 창에서만 임시 저장돼요.
+      <p v-if="saved.loading || saved.failed" class="storage-note" role="status">
+        {{ saved.loading ? '저장 내역을 불러오는 중이에요.' : '저장 내역을 불러오지 못했어요.' }}
       </p>
-      <p v-if="!saved.records.length" class="empty">저장한 복용약이 없어요.</p>
+      <button v-if="saved.failed" class="button" @click="saved.fetchRecords()">다시 시도</button>
+      <p v-if="!saved.loading && !saved.failed && !saved.records.length" class="empty">저장한 복용약이 없어요.</p>
     <SavedCard
       v-for="record in saved.records"
       :key="record.id"
