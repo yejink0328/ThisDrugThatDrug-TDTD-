@@ -157,6 +157,7 @@ async function signOut() {
         <MedSearch
           ref="currentSearch"
           name="current"
+          label="현재 복용약 이름"
           placeholder="약 이름 검색 (예: 타이레놀)"
           list-label="현재 복용 중인 약 검색 결과"
           @select="onSelectCurrent"
@@ -172,7 +173,7 @@ async function signOut() {
       </section>
 
       <!-- 02. 비교할 약 -->
-      <section class="panel" aria-labelledby="candidate-heading">
+      <section class="panel medicine-panel candidate-panel" aria-labelledby="candidate-heading">
         <!-- 카드 제목 -->
         <div class="panel-heading">
           <span class="step" aria-hidden="true">2</span>
@@ -376,7 +377,7 @@ async function signOut() {
    06. 캐릭터 위치
    ========================================= */
 
-.hero-mascot {
+.hero .hero-mascot {
   position: absolute;
 
   top: 50%;
@@ -413,7 +414,7 @@ async function signOut() {
     font-size: var(--font-md);
   }
 
-  .hero-mascot {
+  .hero .hero-mascot {
     right: 28px;
 
     transform: translateY(-50%) scale(0.78);
@@ -466,7 +467,7 @@ async function signOut() {
     line-height: 1.6;
   }
 
-  .hero-mascot {
+  .hero .hero-mascot {
     top: 38px;
     right: 3px;
 
@@ -495,7 +496,7 @@ async function signOut() {
     font-size: 14px;
   }
 
-  .hero-mascot {
+  .hero .hero-mascot {
     top: 38px;
     right: 0;
 
