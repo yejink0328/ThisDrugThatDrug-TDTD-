@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import AppIcon from '@/components/common/AppIcon.vue'
+const isMock = import.meta.env.VITE_USE_MOCK === 'true'
 
 const props = defineProps({
   candidateName: {
@@ -122,7 +123,7 @@ const resultTitle = computed(() => {
     <div class="summary-content">
       <div class="summary-meta">
         <span class="summary-badge">
-          시연용 조회 결과
+          {{ isMock ? '테스트 데이터' : '병용 주의사항 조회 결과' }}
         </span>
 
         <span class="candidate-name">
