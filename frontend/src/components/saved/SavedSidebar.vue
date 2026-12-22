@@ -82,7 +82,25 @@ onBeforeUnmount(() => {
           <AppIcon name="bookmark" :size="24" />
         </span>
 
-        <h2 id="sidebar-title">저장함</h2>
+        <h2 id="sidebar-title">
+          <RouterLink
+            v-if="auth.isLoggedIn"
+            :to="{ name: 'history' }"
+            class="drawer-title-link"
+            aria-label="저장함, 저장한 조합 전체 보기"
+            @click="emit('close')"
+          >
+            <span>저장함</span>
+
+            <AppIcon
+              name="arrow-right"
+              :size="20"
+              aria-hidden="true"
+            />
+          </RouterLink>
+
+          <span v-else>저장함</span>
+        </h2>
       </div>
 
       <button
@@ -253,6 +271,62 @@ dialog::backdrop {
   letter-spacing: var(--spacing-title);
 }
 
+/* 저장함 제목 바로가기 */
+.drawer-title-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 0;
+
+  border-radius: 8px;
+
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.drawer-title-link :deep(svg) {
+  flex-shrink: 0;
+
+  opacity: 0.7;
+
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.drawer-title-link:hover {
+  color: #4731bc;
+}
+
+.drawer-title-link:hover :deep(svg) {
+  transform: translateX(3px);
+  opacity: 1;
+}
+
+.drawer-title-link:focus-visible {
+  outline: 3px solid #4731bc;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-title-link,
+  .drawer-title-link :deep(svg) {
+    transition: none;
+  }
+
+  .drawer-title-link:hover :deep(svg) {
+    transform: none;
+  }
+}
 .drawer-icon,
 .member-icon,
 .guest-icon {
