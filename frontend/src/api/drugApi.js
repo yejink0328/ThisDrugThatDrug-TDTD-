@@ -62,8 +62,8 @@ export async function checkCombination(currentMeds, candidate) {
 // 판정 결과를 AI가 쉬운 말로 풀어 쓴 설명을 가져옵니다.
 // AI 호출은 오래 걸릴 수 있어 이 요청만 대기 시간을 늘립니다.
 // symptom: 등록 화면에서 적은 증상(선택). 비어 있으면 보내지 않아요.
-export async function explainCombination(currentMeds, candidate, symptom = '') {
-
+export async function explainCombination(currentMeds, candidate, symptom = '')
+{
   const { data } = await client.post(
     '/ai/explain',
     {
@@ -80,7 +80,6 @@ export async function explainCombination(currentMeds, candidate, symptom = '') {
 // question 에는 { questionId } (예상 질문) 또는 { question } (직접 쓴 질문) 중 하나만 넣습니다.
 // 돌려주는 값: { answer, cached, remaining(오늘 남은 질문 수), limit(하루 한도) }
 export async function askQuestion(currentMeds, candidate, { questionId, question }, symptom = '') {
-
   const { data } = await client.post(
     '/ai/ask',
     {
