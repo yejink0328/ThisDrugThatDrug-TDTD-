@@ -8,6 +8,7 @@ import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
 import SymptomField from '@/components/register/SymptomField.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
+import MapView from '@/views/MapView.vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 
 // 현재 복용약 최대 등록 개수
@@ -287,6 +288,7 @@ async function signOut() {
 
       </div>
   </section>
+  <MapView embedded />
 </template>
 
 <style scoped>

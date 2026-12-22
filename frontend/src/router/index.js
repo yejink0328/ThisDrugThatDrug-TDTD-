@@ -4,6 +4,7 @@ import { useMedStore } from '@/stores/useMedStore'
 import { useAuthStore } from '@/stores/useAuthStore' //로그인 전용 페이지
 import { useToastStore } from '@/stores/useToastStore' //로그인 전용 페이지
 import RegisterView from '@/views/RegisterView.vue'
+import MapView from '@/views/MapView.vue'
 import ResultView from '@/views/ResultView.vue'
 import HistoryView from '@/views/HistoryView.vue'
 import LoginView from '@/views/LoginView.vue'
@@ -15,6 +16,7 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: '/', name: 'register', component: RegisterView },
+    { path: '/map', name: 'map', component: MapView },
     {
       path: '/result',
       name: 'result',
