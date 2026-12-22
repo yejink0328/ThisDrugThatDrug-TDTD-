@@ -43,16 +43,108 @@ class SavedCombinationControllerTest {
         assertEquals("no-store", response.getHeader("Cache-Control"));
     }
 
-    @Test
+     @Test
     void savesUsingSessionMember() {
         var combination = new com.tdtd.backend.domain.SavedCombination();
         combination.setId(3L);
+
         when(service.save(7L, "test", List.of("drug")))
-                .thenReturn(new SavedCombinationService.SaveResult(combination, false));
-        controller.save(signedIn(7L), "http://localhost:5173",
-                new SavedCombinationController.SaveRequest("test", List.of("drug")));
+                .thenReturn(
+                        new SavedCombinationService.SaveResult(
+                                combination,
+                                false
+                        )
+                );
+
+        when(service.get(7L, 3L))
+                .thenReturn(
+                        new SavedCombinationService.CombinationResponse(
+                                3L,
+                                "test",
+                                java.time.LocalDateTime.now(),
+                                List.of()
+                        )
+                );
+
+        var response = controller.save(
+                signedIn(7L),
+                "http://localhost:5173",
+                new SavedCombinationController.SaveRequest(
+                        "test",
+                        List.of("drug")
+                )
+        );
+
+        assertEquals(3L, response.id());
+        assertEquals("test", response.name());
+        assertFalse(response.alreadySaved());
+
         verify(service).save(7L, "test", List.of("drug"));
         verify(service).get(7L, 3L);
+    }
+
+        @Test
+    void returnsAlreadySavedForExistingCombination() {
+        var combination = new com.tdtd.backend.domain.SavedCombination();
+        combination.setId(3L);
+
+        when(service.save(7L, "test", List.of("drug")))
+                .thenReturn(
+                        new SavedCombinationService.SaveResult(
+                                combination,
+                                true
+                        )
+                );
+
+        when(service.get(7L, 3L))
+                .thenReturn(
+                        new SavedCombinationService.CombinationResponse(
+                                3L,
+                                "test",
+                                java.time.LocalDateTime.now(),
+                                List.of()
+                        )
+                );
+
+        var response = controller.save(
+                signedIn(7L),
+                "http://localhost:5173",
+                new SavedCombinationController.SaveRequest(
+                        "test",
+                        List.of("drug")
+                )
+        );
+
+        assertEquals(3L, response.id());
+        assertTrue(response.alreadySaved());
+    }
+
+    @Test
+    void returnsNameDuplicateCode() {
+        var exception =
+                new SavedCombinationService.DuplicateCombinationException(
+                        SavedCombinationService.DuplicateKind.NAME
+                );
+
+        var response = controller.handleDuplicate(exception);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals("NAME", response.getBody().code());
+    }
+
+    @Test
+    void returnsCompositionDuplicateCode() {
+        var exception =
+                new SavedCombinationService.DuplicateCombinationException(
+                        SavedCombinationService.DuplicateKind.COMPOSITION
+                );
+
+        var response = controller.handleDuplicate(exception);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals("COMPOSITION", response.getBody().code());
     }
 
     @Test

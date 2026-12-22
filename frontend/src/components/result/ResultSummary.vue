@@ -23,10 +23,10 @@ const props = defineProps({
 
 // 단계별 기본문구
 const resultTitles = {
-  dg: '위험 항목이 조회됐어요',
-  wn: '주의 항목이 조회됐어요',
-  ca: '참고할 항목이 있어요',
-  ok: 'DUR 정보에서는 해당되지 않아요',
+  dg: '반드시 확인해야 할 주의사항이 있어요',
+  wn: '함께 복용하기 전 확인이 필요해요',
+  ca: '추가로 확인할 정보가 있어요',
+  ok: '확인한 범위에서 주의사항이 조회되지 않았어요',
 }
 
 // 단계별 아이콘
@@ -93,16 +93,76 @@ const resultTitle = computed(() => {
     return '같은 효능군에 속하는 약이 있어요'
   }
 
+  if (findings.every(item => item.type === 'OUT_OF_SCOPE')) {
+    return '일부 성분은 주의사항을 확인하지 못했어요'
+  }
+
+  if (findings.every(item => item.type === 'UNKNOWN_DRUG')) {
+    return '약 정보가 부족해 비교하지 못했어요'
+  }
+
   if (
     findings.every(item =>
       item.type === 'OUT_OF_SCOPE' ||
       item.type === 'UNKNOWN_DRUG'
     )
   ) {
-    return '확인하지 못한 약 정보가 있어요'
+    return '일부 약과 성분의 정보를 확인하지 못했어요'
   }
 
   return fallback
+})
+// 조회 결과에 따른 상세 설명 및 행동 안내
+const resultDescription = computed(() => {
+  const findings = highestFindings.value
+
+  // 조회된 주의 정보가 없는 경우
+  if (props.highestLevel === 'ok') {
+    return '현재 제공되는 정보에서는 해당 조합의 주의사항을 찾지 못했어요. 모든 복용 상황을 확인한 것은 아니므로 복용 전 의사·약사와 상담해 주세요.'
+  }
+
+  // 병용금기
+  if (findings.some(item => item.type === 'CONTRAINDICATION')) {
+    return '함께 복용할 때 문제가 될 수 있는 조합이 확인됐어요. 아래 금기 사유를 확인하고 복용 전 반드시 의사·약사와 상담해 주세요.'
+  }
+
+  // 성분 코드 일치
+  if (
+    findings.some(item =>
+      item.type === 'INGREDIENT_DUPLICATE' &&
+      item.matchBy === 'CODE'
+    )
+  ) {
+    return '서로 다른 약에 같은 성분이 들어 있어요. 함께 복용하면 해당 성분의 복용량이 늘어날 수 있으므로 의사·약사에게 확인해 주세요.'
+  }
+
+  // 효능군 중복
+  if (findings.some(item => item.type === 'EFFICACY_DUPLICATE')) {
+    return '서로 다른 약이 비슷한 작용을 할 수 있어요. 아래에서 어떤 효능군이 겹치는지 확인하고 의사·약사와 상담해 주세요.'
+  }
+
+  // 성분 이름만 일치
+  if (
+    findings.some(item =>
+      item.type === 'INGREDIENT_DUPLICATE' &&
+      item.matchBy === 'NAME'
+    )
+  ) {
+    return '이름이 같은 성분이 있지만 성분 코드로 동일한 성분인지 확인하지 못했어요. 복용 전 의사·약사에게 확인해 주세요.'
+  }
+
+  // 의약품 정보 부족
+  if (findings.some(item => item.type === 'UNKNOWN_DRUG')) {
+    return '선택한 약의 정보가 부족해 정확한 비교가 어려워요. 약 이름을 다시 확인하거나 의사·약사에게 문의해 주세요.'
+  }
+
+  // 조회 범위 밖의 성분
+  if (findings.some(item => item.type === 'OUT_OF_SCOPE')) {
+    return '현재 제공되는 정보만으로는 일부 성분의 병용 주의사항을 확인하기 어려워요. 주의사항이 없다는 의미는 아니므로 복용 전 의사·약사와 상담해 주세요.'
+  }
+
+  // 그 외 조회 결과
+  return '아래 조합별 주의사항을 확인하고 실제 복용 전 의사·약사와 상담해 주세요.'
 })
 
 </script>
@@ -122,7 +182,7 @@ const resultTitle = computed(() => {
     <div class="summary-content">
       <div class="summary-meta">
         <span class="summary-badge">
-          DUR 정보 확인 결과
+          병용 주의사항 조회 결과
         </span>
 
         <span class="candidate-name">
@@ -135,8 +195,7 @@ const resultTitle = computed(() => {
       </h2>
 
       <p>
-        조회 결과만으로 복용 가능 여부를 판단할 수 없어요.
-        의사·약사와 상담해 주세요.
+        {{ resultDescription }}
       </p>
     </div>
   </section>

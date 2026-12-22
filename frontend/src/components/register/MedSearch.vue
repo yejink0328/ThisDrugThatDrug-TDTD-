@@ -86,14 +86,17 @@
         </div>
       </template> 
 
-      <div v-else class="search-message" role="presentation">
-        <AppIcon name="search" :size="24" aria-hidden="true" />
-        <p>
-          '{{ query }}' 검색 결과가 없어요. 다른 이름으로 검색해 보세요.
-        </p>
-        <span>약 이름을 다시 확인해 주세요.</span>
+        <div v-else class="search-message" role="presentation">
+          <AppIcon name="search" :size="24" aria-hidden="true" />
+          <p>
+            '{{ query }}'에 대한 검색 결과가 없어요.
+          </p>
+          <span>
+            약 봉투에 적힌 제품명으로 다시 검색해 주세요.
+            아직 등록되지 않은 약은 검색되지 않을 수 있어요.
+          </span>
+        </div>
       </div>
-    </div>
 
     <p :id="helpId" class="sr-only">
       위아래 방향키로 이동하고 Enter로 선택하세요. Esc로 닫을 수 있어요.
@@ -169,20 +172,19 @@ async function runSearch() {
 
     items.value = result
     errorMessage.value = ''
-    status.value = result.length
+        status.value = result.length
       ? `${result.length}개의 검색 결과가 있어요.`
-      : '검색 결과가 없어요.'
-  } catch {
-    if (current !== requestId) return
+      : '검색 결과가 없어요. 제품명을 확인해 주세요. 아직 등록되지 않은 약은 검색되지 않을 수 있어요.'
+    } catch {
+      if (current !== requestId) return
 
-    items.value = []
-    errorMessage.value = '검색 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.'
-    status.value = errorMessage.value
+      items.value = []
+      errorMessage.value = '약 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.'
+      status.value = errorMessage.value
+    }
+    active.value = -1
+    open.value = true
   }
-
-  active.value = -1
-  open.value = true
-}
 
 async function highlight(index) {
   active.value = index
