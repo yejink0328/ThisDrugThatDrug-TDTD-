@@ -7,6 +7,7 @@ import { explainCombination } from '@/api/drugApi'
 const props = defineProps({
   currentMeds: { type: Array, required: true },
   candidate: { type: Object, required: true },
+  symptom: { type: String, default: '' }, // 등록 화면에서 적은 증상(선택)
 })
 
 const status = ref('idle') // 'idle' | 'loading' | 'done' | 'failed'
@@ -14,7 +15,7 @@ const text = ref('')
 
 // 약 조합이 바뀌면 이전 설명을 지웁니다.
 const signature = computed(
-  () => `${props.candidate.id}|${props.currentMeds.map(drug => drug.id).join(',')}`,
+  () => `${props.candidate.id}|${props.currentMeds.map(drug => drug.id).join(',')}|${props.symptom.trim()}`,
 )
 watch(signature, () => {
   status.value = 'idle'
@@ -26,7 +27,7 @@ async function ask() {
   const requested = signature.value
   status.value = 'loading'
   try {
-    const explanation = await explainCombination(props.currentMeds, props.candidate)
+    const explanation = await explainCombination(props.currentMeds, props.candidate, props.symptom)
     if (requested !== signature.value) return // 기다리는 사이에 조합이 바뀌었어요
     text.value = explanation
     status.value = 'done'

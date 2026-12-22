@@ -6,6 +6,7 @@ import ResultSummary from '@/components/result/ResultSummary.vue'
 import PairCard from '@/components/result/PairCard.vue'
 import AiExplainCard from '@/components/result/AiExplainCard.vue'
 import AiChatCard from '@/components/result/AiChatCard.vue'
+import SymptomNotice from '@/components/result/SymptomNotice.vue'
 import SaveForm from '@/components/result/SaveForm.vue'
 import { useSavedStore } from '@/stores/useSavedStore'
 import { useToastStore } from '@/stores/useToastStore'
@@ -158,6 +159,9 @@ async function save(name) {
           :pairs="result.pairs"
         />
 
+        <!-- 적어 준 증상과 진료 우선 안내 -->
+        <SymptomNotice :symptom="med.symptom" />
+
         <!-- 상세 결과 및 저장 영역 -->
         <div class="result-grid">
           <!-- 조합별 주의사항 -->
@@ -193,10 +197,10 @@ async function save(name) {
         </div>
 
         <!-- 위 결과를 쉬운 말로 풀어 주는 AI 설명 -->
-        <AiExplainCard :current-meds="med.currentMeds" :candidate="med.candidate" />
+        <AiExplainCard :current-meds="med.currentMeds" :candidate="med.candidate" :symptom="med.symptom" />
 
         <!-- AI에게 질문하기 -->
-         <AiChatCard :current-meds="med.currentMeds" :candidate="med.candidate" />
+        <AiChatCard :current-meds="med.currentMeds" :candidate="med.candidate" :symptom="med.symptom" />
       </template>
 
       <!-- 선택된 약이 없는 경우 -->

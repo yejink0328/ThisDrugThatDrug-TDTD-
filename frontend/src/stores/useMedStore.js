@@ -6,6 +6,9 @@ export const useMedStore = defineStore('med', () => {
   const currentMeds = ref([])
   // 함께 먹을지 고민하는 약: 객체 하나 또는 null
   const candidate = ref(null)
+  // 비교할 약을 더하려는 이유(새로 생긴 증상). 선택 입력이고 AI 설명·질문에 함께 보냅니다.
+  const SYMPTOM_MAX = 200
+  const symptom = ref('')
 
   // 복용 중인 약이 1개 이상이고 후보약이 있으면 판정 가능
   const canCheck = computed(
@@ -46,6 +49,8 @@ export const useMedStore = defineStore('med', () => {
   return {
     currentMeds,
     candidate,
+    symptom,
+    SYMPTOM_MAX,
     canCheck,
     addCurrent,
     removeCurrent,
