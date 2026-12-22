@@ -7,6 +7,8 @@ import { useToastStore } from '@/stores/useToastStore'
 import { useSavedStore } from '@/stores/useSavedStore'
 import SavedCard from '@/components/saved/SavedCard.vue'
 import AppIcon from '@/components/common/AppIcon.vue'
+import { getSavedCombination } from '@/api/savedApi'
+import { useAuthStore } from '@/stores/useAuthStore'
 
 defineProps({
   drawerOnly: { type: Boolean, default: false },
@@ -14,18 +16,29 @@ defineProps({
 const emit = defineEmits(['loaded'])
 const saved = useSavedStore()
 const med = useMedStore()
+const auth = useAuthStore()
 const router = useRouter()
 const loadingId = ref(null)
 // 저장한 약 ID를 기존 API에 넘긴 뒤, 조회된 약들을 등록 화면 스토어에 넣습니다.
 async function load(record) {
   if (loadingId.value !== null) return
 
+  if (!auth.isLoggedIn) {
+    toast.show('로그인 후 이용할 수 있어요.')
+    return
+  }
+
   const version = med.sessionVersion
 
   loadingId.value = record.id
 
   try {
-    const ids = record.medicines.map(medicine =>
+    // 서버에서 현재 회원의 저장 조합을 다시 조회합니다.
+    const combination = await getSavedCombination(record.id)
+
+    if (version !== med.sessionVersion) return
+
+    const ids = combination.medicines.map(medicine =>
       String(medicine.id),
     )
 
@@ -34,12 +47,17 @@ async function load(record) {
       return
     }
 
+    if (ids.length > 15) {
+      toast.show('현재 복용약은 최대 15개까지 등록할 수 있어요.')
+      return
+    }
+
+    // 현재 의약품 정보 조회
     const medicines = await getDrugsByIds(ids)
 
-    // 요청 중 로그아웃 또는 회원 변경이 발생한 경우
     if (version !== med.sessionVersion) return
 
-    // 서버의 반환 순서와 관계없이 저장 당시 순서를 유지합니다.
+    // 저장 당시 약품 순서 유지
     const medicineMap = new Map(
       medicines.map(medicine => [
         String(medicine.id),
@@ -51,7 +69,7 @@ async function load(record) {
       medicineMap.get(id),
     )
 
-    // 일부 약이라도 조회되지 않으면 기존 목록 유지
+    // 일부 약품을 조회하지 못하면 기존 복용약 유지
     if (orderedMedicines.some(medicine => !medicine)) {
       toast.show(
         '일부 약 정보를 찾을 수 없어 조합 전체를 불러오지 못했어요.',
@@ -59,16 +77,7 @@ async function load(record) {
       return
     }
 
-    // 등록 가능한 최대 복용약 개수 확인
-    if (orderedMedicines.length > 15) {
-      toast.show('현재 복용약은 최대 15개까지 등록할 수 있어요.')
-      return
-    }
-
-    // 모든 약품을 확인한 경우에만 기존 복용약을 교체합니다.
     med.setCurrentMeds(orderedMedicines)
-
-    // 다시 비교할 약은 사용자가 직접 선택합니다.
     med.clearCandidate()
 
     emit('loaded')
@@ -77,19 +86,33 @@ async function load(record) {
 
     if (version !== med.sessionVersion) return
 
-    toast.show(`‘${record.name}’을 불러왔어요.`)
-  } catch {
+    toast.show(`‘${combination.name}’을 불러왔어요.`)
+  } catch (error) {
     if (version !== med.sessionVersion) return
 
-    toast.show('약 정보를 불러오지 못했어요. 다시 시도해 주세요.')
+    if (error.response?.status === 401) {
+      auth.member = null
+      toast.show('로그인이 만료됐어요. 다시 로그인해 주세요.')
+      return
+    }
+
+    if (error.response?.status === 404) {
+      toast.show('저장한 약 조합을 찾을 수 없어요.')
+      await saved.fetchRecords()
+      return
+    }
+
+    toast.show('약 조합을 불러오지 못했어요. 다시 시도해 주세요.')
   } finally {
     loadingId.value = null
   }
 }
+
 const toast = useToastStore()
 const heading = ref(null)
 const list = ref(null)
 const drawerList = ref(null)
+
 // 삭제된 버튼 대신 다음 기록의 삭제 버튼 또는 화면 제목에 포커스를 둡니다.
 async function remove(id, fromDrawer = false) {
   const index = saved.records.findIndex(record => record.id === id)
