@@ -25,7 +25,7 @@ const props = defineProps({
 const resultTitles = {
   dg: '위험 항목이 조회됐어요',
   wn: '주의 항목이 조회됐어요',
-  ca: '참고할 항목이 있어요',
+  ca: '직접 확인이 필요한 부분이 있어요',
   ok: 'DUR 정보에서는 해당되지 않아요',
 }
 
