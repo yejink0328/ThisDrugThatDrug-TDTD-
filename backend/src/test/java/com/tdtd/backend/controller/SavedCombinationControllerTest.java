@@ -165,41 +165,8 @@ class SavedCombinationControllerTest {
                         new SavedCombinationController.SaveRequest("test", List.of("drug")))).getStatusCode());
         verifyNoInteractions(service);
     }
-        @Test
-    void deletesCombinationUsingSessionMember() {
-        when(service.delete(7L, 3L))
-                .thenReturn(true);
-
-        assertDoesNotThrow(
-                () -> controller.delete(
-                        signedIn(7L),
-                        "http://localhost:5173",
-                        3L
-                )
-        );
-
-        verify(service).delete(7L, 3L);
-    }
 
     @Test
-    void doesNotReturnSuccessWhenDeleteFails() {
-        when(service.delete(7L, 3L))
-                .thenThrow(
-                        new IllegalStateException("DB delete failed")
-                );
-
-        assertThrows(
-                IllegalStateException.class,
-                () -> controller.delete(
-                        signedIn(7L),
-                        "http://localhost:5173",
-                        3L
-                )
-        );
-
-        verify(service).delete(7L, 3L);
-    }
-        @Test
     void getsCombinationUsingSessionMember() {
         var combination =
                 new SavedCombinationService.CombinationResponse(

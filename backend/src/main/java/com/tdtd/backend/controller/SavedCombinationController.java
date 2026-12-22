@@ -131,5 +131,4 @@ public class SavedCombinationController {
     private void requireOrigin(String origin) {
         if (!frontendUrl.equals(origin)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
-
 }

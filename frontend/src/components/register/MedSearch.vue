@@ -211,7 +211,7 @@ function onInput(event) {
     return
   }
   //입력이 300ms 멈췄을 때만 검색 (타자마다 요청이 가지 않도록)
-  timer = setTimeout(runSearch, 300)
+  timer = setTimeout(runSearch, 100)
 }
 
 function onKeydown(event) {

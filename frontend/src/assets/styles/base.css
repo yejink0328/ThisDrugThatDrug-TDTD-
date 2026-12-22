@@ -23,7 +23,12 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
 
-  background: var(--bg);
+  background: linear-gradient(
+  180deg,
+  #ffffff 0px,
+  #f4f7fa 180px,
+  var(--bg) 550px
+);
   color: var(--body);
 
   font-family: var(--font-family);
@@ -581,4 +586,14 @@ a:focus-visible,
 button:focus-visible {
   outline: 3px solid var(--p500);
   outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  body {
+    background: linear-gradient(
+      180deg,
+      #eeeeee 0px,
+      #f4f7fa 120px,
+      var(--bg) 400px
+    );
+  }
 }
