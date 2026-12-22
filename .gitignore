@@ -31,3 +31,4 @@ npm-debug.log*
 data/raw/
 # STS/Eclipse 작업 공간
 .metadata/
+backend/sql/seed/

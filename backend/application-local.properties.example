@@ -15,3 +15,7 @@ kakao.redirect-uri=http://localhost:5173/api/auth/kakao/callback
 app.frontend-url=http://localhost:5173
 kakao.client-secret=카카오_클라이언트_시크릿_키
 kakao.admin-key=개발용_카카오_앱_어드민_키
+
+# gms 키 & 모델 설정
+gms.api-key=여기에_GMS_키
+gms.model=gpt-5.5
