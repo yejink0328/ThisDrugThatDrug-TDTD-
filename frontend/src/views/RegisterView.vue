@@ -167,6 +167,7 @@ async function signOut() {
 
         <!-- 현재 복용약 검색 -->
         <MedSearch
+         :key="`current-${med.sessionVersion}`"
           ref="currentSearch"
           name="current"
           label="현재 복용약 이름"
@@ -205,6 +206,7 @@ async function signOut() {
 
         <!-- 비교할 약 검색 -->
         <MedSearch
+          :key="`candidate-${med.sessionVersion}`"
           ref="candidateSearch"
           name="candidate"
           label="비교할 약 이름"

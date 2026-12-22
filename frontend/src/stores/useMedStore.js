@@ -2,55 +2,78 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 export const useMedStore = defineStore('med', () => {
-  // 현재 복용 중인 약 목록: { id, name, ingredient, ... } 객체 배열
+  // 현재 복용 중인 약 목록
   const currentMeds = ref([])
-  // 함께 먹을지 고민하는 약: 객체 하나 또는 null
+
+  // 비교할 약
   const candidate = ref(null)
 
-  // 복용 중인 약이 1개 이상이고 후보약이 있으면 판정 가능
+  // 회원 변경 전후의 요청과 화면 상태를 구분합니다.
+  const sessionVersion = ref(0)
+
+  // 복용 중인 약과 비교할 약이 모두 있어야 조회 가능
   const canCheck = computed(
     () => currentMeds.value.length > 0 && candidate.value !== null,
   )
 
-  // 반환값: 'added' | 'duplicate' (토스트 문구는 호출하는 화면이 정함)
+  // 현재 복용약 추가
   function addCurrent(drug) {
     if (currentMeds.value.some(item => item.id === drug.id)) {
       return 'duplicate'
     }
+
     currentMeds.value.push(drug)
+
     return 'added'
   }
 
+  // 현재 복용약 삭제
   function removeCurrent(id) {
-    currentMeds.value = currentMeds.value.filter(item => item.id !== id)
+    currentMeds.value = currentMeds.value.filter(
+      item => item.id !== id,
+    )
   }
 
+  // 비교할 약 선택
   function setCandidate(drug) {
     candidate.value = drug
   }
 
+  // 비교할 약 삭제
   function clearCandidate() {
     candidate.value = null
   }
 
-  // 저장 목록 "불러오기"에서 사용. 같은 id는 한 번만 들어가게 합니다.
+  // 저장한 약 조합 불러오기
   function setCurrentMeds(meds) {
     const seen = new Set()
+
     currentMeds.value = meds.filter(drug => {
       if (seen.has(drug.id)) return false
+
       seen.add(drug.id)
+
       return true
     })
+  }
+
+  // 로그아웃, 회원 탈퇴, 계정 변경 시 복약정보 초기화
+  function reset() {
+    sessionVersion.value++
+    currentMeds.value = []
+    candidate.value = null
   }
 
   return {
     currentMeds,
     candidate,
+    sessionVersion,
     canCheck,
     addCurrent,
     removeCurrent,
     setCandidate,
     clearCandidate,
     setCurrentMeds,
+    reset,
   }
 })
