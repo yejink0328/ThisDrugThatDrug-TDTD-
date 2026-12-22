@@ -46,4 +46,17 @@ class AiExplainServiceTest {
     void 규칙에_금지_표현과_안내_원칙이_들어_있다() {
         assertThat(AiExplainService.INSTRUCTIONS).contains("문제없다", "의사나 약사", "DUR 정보에서는 해당되지 않아요");
     }
+
+    @Test
+    void 증상은_이용자_상황_칸에_갇히고_위험_신호를_표시한다() {
+        String plain = SymptomGuard.block(SymptomGuard.clean("  허리가 아파서\n 처방약 먹는 중인데 두통이 계속돼요 "));
+        assertThat(plain).contains("[이용자 상황]", "<<<\n허리가 아파서 처방약 먹는 중인데 두통이 계속돼요\n>>>").doesNotContain("[주의 신호]");
+
+        assertThat(SymptomGuard.signal("검은 변이 나와요")).isEqualTo(SymptomGuard.Signal.URGENT);
+        assertThat(SymptomGuard.signal("숨 쉬기 힘들어요")).isEqualTo(SymptomGuard.Signal.URGENT);
+        assertThat(SymptomGuard.signal("두통이 계속돼요")).isEqualTo(SymptomGuard.Signal.NONE);
+        assertThat(SymptomGuard.block("가슴이 답답해요")).contains("[주의 신호]");
+        assertThat(SymptomGuard.clean(null)).isEmpty();
+        assertThat(SymptomGuard.block("")).isEmpty();
+    }
 }
