@@ -172,7 +172,7 @@ async function runSearch() {
 
     items.value = result
     errorMessage.value = ''
-        status.value = result.length
+    status.value = result.length
       ? `${result.length}개의 검색 결과가 있어요.`
       : '검색 결과가 없어요. 제품명을 확인해 주세요. 아직 등록되지 않은 약은 검색되지 않을 수 있어요.'
     } catch {
@@ -211,7 +211,7 @@ function onInput(event) {
     return
   }
   //입력이 300ms 멈췄을 때만 검색 (타자마다 요청이 가지 않도록)
-  timer = setTimeout(runSearch, 300)
+  timer = setTimeout(runSearch, 100)
 }
 
 function onKeydown(event) {
