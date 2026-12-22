@@ -5,6 +5,7 @@ import AppIcon from '@/components/common/AppIcon.vue'
 import ResultSummary from '@/components/result/ResultSummary.vue'
 import PairCard from '@/components/result/PairCard.vue'
 import AiExplainCard from '@/components/result/AiExplainCard.vue'
+import AiChatCard from '@/components/result/AiChatCard.vue'
 import SaveForm from '@/components/result/SaveForm.vue'
 import { useSavedStore } from '@/stores/useSavedStore'
 import { useToastStore } from '@/stores/useToastStore'
@@ -193,6 +194,9 @@ async function save(name) {
 
         <!-- 위 결과를 쉬운 말로 풀어 주는 AI 설명 -->
         <AiExplainCard :current-meds="med.currentMeds" :candidate="med.candidate" />
+
+        <!-- AI에게 질문하기 -->
+         <AiChatCard :current-meds="med.currentMeds" :candidate="med.candidate" />
       </template>
 
       <!-- 선택된 약이 없는 경우 -->

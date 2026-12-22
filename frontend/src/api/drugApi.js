@@ -90,3 +90,25 @@ export async function explainCombination(currentMeds, candidate) {
   )
   return data.explanation
 }
+
+// 판정 결과에 대해 AI에게 질문하고 답을 받아옵니다.
+// question 에는 { questionId } (예상 질문) 또는 { question } (직접 쓴 질문) 중 하나만 넣습니다.
+// 돌려주는 값: { answer, cached, remaining(오늘 남은 질문 수), limit(하루 한도) }
+export async function askQuestion(currentMeds, candidate, { questionId, question }) {
+  if (USE_MOCK) {
+    await wait()
+    return { answer: '백엔드 없이 화면만 보는 중이라 답을 만들 수 없어요.', cached: false, remaining: 2, limit: 3 }
+  }
+
+  const { data } = await client.post(
+    '/ai/ask',
+    {
+      newId: candidate.id,
+      existingIds: currentMeds.map(drug => drug.id),
+      questionId,
+      question,
+    },
+    { timeout: 60000 },
+  )
+  return data
+}
