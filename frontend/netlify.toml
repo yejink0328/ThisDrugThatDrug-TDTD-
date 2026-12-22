@@ -1,0 +1,21 @@
+# Netlify 배포 설정 (Base directory 를 frontend 로 지정해서 사용)
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# /api/* 요청을 백엔드(Railway)로 넘긴다. 브라우저에는 화면과 같은 주소로 보인다.
+# 백엔드(Railway) 주소. 주소가 바뀌면 아래 to 값을 수정한다. (주소 끝에 / 를 붙이지 않는다)
+[[redirects]]
+  from = "/api/*"
+  to = "https://thisdrugthatdrug-tdtd-production.up.railway.app/api/:splat"
+  status = 200
+  force = true
+
+# 새로고침해도 화면 라우터가 동작하도록 나머지는 index.html 로 (위 /api 규칙보다 아래에 둔다)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

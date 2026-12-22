@@ -26,7 +26,7 @@ const resultTitles = {
   dg: '위험 항목이 조회됐어요',
   wn: '주의 항목이 조회됐어요',
   ca: '참고할 항목이 있어요',
-  ok: '조회된 주의 항목이 없어요',
+  ok: 'DUR 정보에서는 해당되지 않아요',
 }
 
 // 단계별 아이콘
@@ -122,7 +122,7 @@ const resultTitle = computed(() => {
     <div class="summary-content">
       <div class="summary-meta">
         <span class="summary-badge">
-          시연용 조회 결과
+          DUR 정보 확인 결과
         </span>
 
         <span class="candidate-name">

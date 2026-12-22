@@ -9,7 +9,7 @@ mkdir -p sql/seed
 # 부모 테이블이 먼저 오도록 순서를 고정한다.
 # --result-file : 윈도우 PowerShell 의 '>' 는 UTF-16 으로 저장해 깨뜨리므로 쓰지 않는다.
 # --insert-ignore: 이미 있는 행은 건너뛰어 오류 없이 다시 실행할 수 있다.
-mysqldump -u "${1:-tdtd_app}" -p \
+mysqldump -u "${1:-ssafy}" -p \
   --single-transaction --no-tablespaces \
   --no-create-info --insert-ignore --complete-insert --skip-extended-insert \
   --skip-comments --skip-dump-date --order-by-primary \

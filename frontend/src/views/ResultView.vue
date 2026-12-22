@@ -4,6 +4,7 @@ import { checkCombination } from '@/api/drugApi'
 import AppIcon from '@/components/common/AppIcon.vue'
 import ResultSummary from '@/components/result/ResultSummary.vue'
 import PairCard from '@/components/result/PairCard.vue'
+import AiExplainCard from '@/components/result/AiExplainCard.vue'
 import SaveForm from '@/components/result/SaveForm.vue'
 import { useSavedStore } from '@/stores/useSavedStore'
 import { useToastStore } from '@/stores/useToastStore'
@@ -189,6 +190,9 @@ async function save(name) {
             <RouterLink class="button" :to="{ name: 'login' }">로그인하기</RouterLink>
           </aside>
         </div>
+
+        <!-- 위 결과를 쉬운 말로 풀어 주는 AI 설명 -->
+        <AiExplainCard :current-meds="med.currentMeds" :candidate="med.candidate" />
       </template>
 
       <!-- 선택된 약이 없는 경우 -->
@@ -222,8 +226,8 @@ async function save(name) {
       />
 
       <p>
-        시연용 샘플 결과예요. 실제 복약 판단에 사용하지 마세요.
-        복용 전 의사·약사와 상담해 주세요.
+        식약처 DUR 정보를 바탕으로 한 참고용 안내예요. 제형·용량·복용 방법은 구분하지 않아요.
+        실제 복약 판단에 사용하지 말고, 복용 전 의사·약사와 상담해 주세요.
       </p>
     </div>
   </section>
