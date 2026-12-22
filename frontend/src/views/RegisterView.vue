@@ -9,6 +9,9 @@ import MedList from '@/components/register/MedList.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 
+// 현재 복용약 최대 등록 개수
+const MAX_CURRENT_MEDS = 15
+
 const router = useRouter()
 const med = useMedStore()
 const toast = useToastStore()
@@ -30,9 +33,17 @@ const hint = computed(() => {
 })
 
 function onSelectCurrent(drug) {
+  if (med.currentMeds.length >= MAX_CURRENT_MEDS) {
+    toast.show(`현재 복용약은 최대 ${MAX_CURRENT_MEDS}개까지 등록할 수 있어요.`)
+    return
+  }
+
   const result = med.addCurrent(drug)
+
   toast.show(
-    result === 'duplicate' ? '이미 등록한 약이에요' : `${drug.name}을 추가했어요`,
+    result === 'duplicate'
+      ? '이미 등록한 약이에요'
+      : `${drug.name}을 추가했어요`,
   )
 }
 
@@ -140,17 +151,18 @@ async function signOut() {
         <div class="panel-heading">
           <span class="step" aria-hidden="true">1</span>
             <h2 id="current-heading">현재 복용 중인 약</h2>
-            <!-- 등록한 약 개수 -->
+            <!-- 현재 등록 개수 / 최대 등록 가능 개수 -->
             <span
-              v-if="med.currentMeds.length > 0"
               class="medicine-count"
+              aria-live="polite"
+              :aria-label="`최대 ${MAX_CURRENT_MEDS}개 중 ${med.currentMeds.length}개 등록`"
             >
-              {{ med.currentMeds.length }}개
+              {{ med.currentMeds.length }}/{{ MAX_CURRENT_MEDS }}
             </span>
         </div>
         <!-- 카드 설명 -->
         <p class="panel-description">
-          복용 중인 약을 하나 이상 추가해 주세요.
+          복용 중인 약을 최대 {{ MAX_CURRENT_MEDS }}개까지 추가해 주세요.
         </p>
 
         <!-- 현재 복용약 검색 -->
