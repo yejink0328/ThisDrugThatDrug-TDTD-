@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 
+import { useAuthStore } from '@/stores/useAuthStore'
 import { startKakaoLogin } from '@/api/authApi'
 
 import kakaoLoginImage from '@/assets/kakao/kakao_login_block.png'
@@ -9,6 +10,7 @@ import logoSymbol from '@/assets/images/logo-symbol.svg'
 import AppIcon from '@/components/common/AppIcon.vue'
 
 const rememberLogin = ref(false)
+const auth = useAuthStore()
 </script>
 
 <template>
@@ -43,6 +45,7 @@ const rememberLogin = ref(false)
       <button
         class="kakao-login"
         type="button"
+        :disabled="auth.logoutRequired"
         @click="startKakaoLogin(rememberLogin)"
       >
         <img

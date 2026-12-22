@@ -33,5 +33,6 @@ export async function updateDisplayName(displayName) {
 }
 
 export async function withdrawAccount() {
-  await authClient.delete('/me', { timeout: 20000 })
+  const { status } = await authClient.delete('/me', { timeout: 20000 })
+  return status
 }

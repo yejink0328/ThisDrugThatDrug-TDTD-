@@ -66,12 +66,20 @@ async function withdraw() {
   withdrawing.value = true
   errorMessage.value = ''
   try {
-    await auth.withdraw()
+    const status = await auth.withdraw()
     confirmDialog.value?.close()
     await router.replace({ name: 'register' })
-    toast.show('회원 탈퇴가 완료됐어요.')
+    toast.show(status === 202
+      ? '탈퇴가 접수됐어요. 처리가 끝날 때까지 계정 이용이 제한돼요.'
+      : '회원 탈퇴가 완료됐어요.')
   } catch (error) {
     confirmDialog.value?.close()
+    if (!error.response || error.response.status === 500) {
+      void auth.signOut().catch(() => {})
+      await router.replace({ name: 'register' })
+      toast.show('탈퇴 접수 여부를 확인할 수 없어 로그아웃했어요. 관리자에게 문의해 주세요.')
+      return
+    }
     if (!(await handleExpired(error))) {
       errorMessage.value = error.response?.status === 503
         ? '지금은 회원 탈퇴를 사용할 수 없어요. 관리자에게 문의해 주세요.'

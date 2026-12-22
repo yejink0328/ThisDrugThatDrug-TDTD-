@@ -1,9 +1,8 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'//로그인 API-> onMounted 추가
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMedStore } from '@/stores/useMedStore'
 import { useToastStore } from '@/stores/useToastStore'
-import { useAuthStore } from '@/stores/useAuthStore' //로그인 API
 import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
 import SymptomField from '@/components/register/SymptomField.vue'
@@ -20,9 +19,6 @@ const toast = useToastStore()
 const currentSearch = ref(null)
 const candidateSearch = ref(null)
 
-const auth = useAuthStore() //로그인 API
-const authLoading = ref(true)
-const logoutPending = ref(false)
 
 // MedList는 배열을 받으므로 후보약 하나를 배열로 감쌉니다.
 const candidateList = computed(() => (med.candidate ? [med.candidate] : []))
@@ -66,33 +62,6 @@ function goResult() {
   router.push({ name: 'result' })
 }
 
-// 새로고침 후 로그인 상태 복원
-onMounted(async () => {
-  try {
-    await auth.refresh()
-  } catch {
-    // 첫 화면에서는 로그인 안내를 띄우지 않음
-    auth.member = null
-  } finally {
-    authLoading.value = false
-  }
-})
-
-async function signOut() {
-  if (logoutPending.value) return
-
-  logoutPending.value = true
-
-  try {
-    await auth.signOut()
-    toast.show('로그아웃했어요.')
-  } catch {
-    toast.show('로그아웃하지 못했어요. 다시 시도해 주세요.')
-  } finally {
-    logoutPending.value = false
-  }
-}
-//로그인
 </script>
 
 <template>
@@ -127,15 +96,6 @@ async function signOut() {
 
       </div>
 
-
-  <!-- 로그인 상태 안내 -->
-  <p
-    v-if="authLoading"
-    class="sr-only"
-    role="status"
-  >
-    로그인 상태 확인 중
-  </p>
 
 
   <!-- 알약 캐릭터 -->

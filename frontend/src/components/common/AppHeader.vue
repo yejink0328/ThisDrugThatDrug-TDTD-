@@ -25,7 +25,7 @@ onMounted(async () => {
   try {
     await auth.refresh()
   } catch {
-    auth.member = null
+    // 인증 상태는 스토어에서 관리합니다.
   } finally {
     authLoading.value = false
   }
@@ -75,11 +75,11 @@ async function signOut() {
   try {
     await auth.signOut()
     toast.show('로그아웃 되었습니다.')
-    await router.replace({ name: 'register' })
   } catch {
-    toast.show('로그아웃하지 못했어요. 다시 시도해 주세요.')
+    // App에서 재시도 안내를 표시합니다.
   } finally {
     logoutPending.value = false
+    await router.replace({ name: 'register' })
   }
 }
 
