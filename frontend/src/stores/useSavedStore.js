@@ -43,7 +43,7 @@ export const useSavedStore = defineStore('saved-medicines', () => {
     }
   }
 
-  watch(() => auth.member?.id, () => {
+  watch(() => auth.member?.memberId, () => {
     reset()
     if (auth.isLoggedIn) void fetchRecords()
   }, { immediate: true, flush: 'sync' })
