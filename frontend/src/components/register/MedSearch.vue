@@ -1,9 +1,10 @@
 <template>
   <div class="search">
-    <label :for="inputId">{{ label }}</label>
-
+    <!-- 스크린리더용 검색창 설명 -->
+    <label :for="inputId" class="sr-only">{{ label }}</label>
+    <!-- 검색 입력창 -->
     <div class="input-wrap">
-      <AppIcon name="search" />
+      <AppIcon name="search" :size="22" class="search-icon" aria-hidden="true"/>
       <input
         :id="inputId"
         ref="inputEl"
@@ -22,8 +23,20 @@
         @blur="close"
         @keydown="onKeydown"
       />
+      <!-- 검색어 지우기 -->
+      <button
+        v-if="query"
+        type="button"
+        class="clear-button"
+        aria-label="검색어 지우기"
+        @pointerdown.prevent
+        @click="clearSearch"
+      >
+        <AppIcon name="close" :size="20" aria-hidden="true" />
+      </button>
     </div>
 
+    <!-- 검색 결과 드롭다운 -->
     <div
       v-show="open"
       :id="listId"
@@ -32,10 +45,13 @@
       :aria-label="listLabel"
       @pointerdown="onDropdownPointerDown"
     >
-      <div v-if="errorMessage" class="no-results" role="presentation">
-        {{ errorMessage }}
+      <!-- 검색 오류 -->
+      <div v-if="errorMessage" class="search-message search-error" role="presentation">
+        <AppIcon name="warning" :size="24" aria-hidden="true" />
+        <p>{{ errorMessage }}</p>
       </div>
 
+      <!-- 검색 결과 -->
       <template v-else-if="items.length">
         <div
           v-for="(drug, index) in items"
@@ -47,98 +63,45 @@
           @click="choose(index)"
           @pointermove="active !== index && highlight(index)"
         >
-        <div class="med-name">{{ drug.name }}</div>
-          <div v-if="drug.ingredient || drug.company" class="caption">
-            {{ drug.ingredient || drug.company }}
+        <!-- 알약 아이콘 -->
+         <span class="medicine-icon" aria-hidden="true">
+            <AppIcon name="pill" :size="23" />
+          </span>
+        <!-- 약 이름 및 성분 -->
+          <div class="medicine-info">
+            <div class="med-name">
+              {{ drug.name }}
+            </div>  
+            <div
+              v-if="drug.ingredient || drug.company"
+              class="medicine-caption"
+            >
+              {{ drug.ingredient || drug.company }}
+            </div>
           </div>
+         <!-- 추가 아이콘 -->
+          <span class="add-icon" aria-hidden="true">
+            <AppIcon name="plus" :size="21" />
+          </span>
         </div>
-      </template>
+      </template> 
 
-      <div v-else class="no-results" role="presentation">
-        '{{ query }}' 검색 결과가 없어요. 다른 이름으로 검색해 보세요.
+      <div v-else class="search-message" role="presentation">
+        <AppIcon name="search" :size="24" aria-hidden="true" />
+        <p>
+          '{{ query }}' 검색 결과가 없어요. 다른 이름으로 검색해 보세요.
+        </p>
+        <span>약 이름을 다시 확인해 주세요.</span>
       </div>
     </div>
 
     <p :id="helpId" class="sr-only">
-      위아래 방향키로 이동하고 Enter로 선택하세요. Escape로 닫을 수 있어요.
+      위아래 방향키로 이동하고 Enter로 선택하세요. Esc로 닫을 수 있어요.
     </p>
     <div class="sr-only" role="status" aria-live="polite">{{ status }}</div>
   </div>
 </template>
 
-<style scoped>
-.search {
-  position: relative;
-  margin-top: 24px;
-}
-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-}
-.input-wrap {
-  position: relative;
-}
-.input-wrap > .icon {
-  position: absolute;
-  top: 14px;
-  left: 12px;
-  pointer-events: none;
-  color: var(--secondary);
-}
-input[type='text'] {
-  width: 100%;
-  min-width: 0;
-  height: 52px;
-  padding: 12px 16px 12px 48px;
-  border: 1px solid var(--border);
-  background: var(--white);
-  color: var(--ink);
-}
-input::placeholder {
-  color: var(--secondary);
-  opacity: 1;
-}
-input[type='text']:focus {
-  outline: none;
-  border-color: var(--p500);
-  box-shadow: 0 0 0 4px var(--p100);
-}
-.dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  margin-top: 4px;
-  z-index: 15;
-  border: 1px solid var(--p300);
-  box-shadow: 0 4px 16px var(--surface);
-  max-height: 288px;
-  overflow: auto;
-  background: var(--white);
-}
-.option {
-  min-height: 44px;
-  padding: 12px 16px;
-  border-left: 4px solid transparent;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-}
-.option:last-child {
-  border-bottom: 0;
-}
-.option:hover,
-.option[aria-selected='true'] {
-  background: var(--p50);
-  border-left-color: var(--p500);
-}
-.no-results {
-  padding: 16px;
-  color: var(--secondary);
-}
-</style>
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
@@ -181,6 +144,14 @@ function close() {
   items.value = []
   active.value = -1
   errorMessage.value = ''
+}
+
+// 검색어 초기화 및 입력창 포커스 복원
+function clearSearch() {
+  query.value = ''
+  close()
+  status.value = ''
+  inputEl.value?.focus()
 }
 
 async function runSearch() {
@@ -276,3 +247,440 @@ function onDropdownPointerDown(event) {
 // 부모가 검색창으로 포커스를 옮길 때 사용
 defineExpose({ focus: () => inputEl.value?.focus() })
 </script>
+
+<style scoped>
+/* =========================================
+   01. 검색 영역
+   ========================================= */
+
+.search {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 20px;
+}
+
+
+/* =========================================
+   02. 검색 입력창
+   ========================================= */
+
+.input-wrap {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+
+  flex-shrink: 0;
+
+  color: var(--muted);
+
+  pointer-events: none;
+
+  transition: color var(--transition-fast);
+}
+
+.input-wrap input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--input-height);
+
+  padding: 12px 48px;
+
+  border: 1px solid var(--border-input);
+  border-radius: 14px;
+
+  background: #fff;
+
+  color: var(--ink);
+
+  font-size: var(--font-md);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+  letter-spacing: var(--spacing-body);
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.input-wrap input[type='text']:placeholder-shown {
+  padding-right: 14px;
+}
+
+.input-wrap input::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+.input-wrap input[type='text']:hover {
+  border-color: var(--accent);
+}
+
+.input-wrap input[type='text']:focus {
+  outline: none;
+
+  border-color: var(--accent);
+
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.input-wrap:focus-within .search-icon {
+  color: var(--ink);
+}
+
+
+/* =========================================
+   03. 검색어 지우기 버튼
+   ========================================= */
+
+.clear-button {
+  position: absolute;
+  right: 5px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+
+  padding: 0;
+
+  border: none;
+  border-radius: var(--radius-circle);
+
+  background: transparent;
+
+  color: var(--secondary);
+
+  box-shadow: none;
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.clear-button:hover {
+  background: var(--accent-light);
+  color: var(--accent-text);
+}
+
+.clear-button:active {
+  transform: scale(0.94);
+}
+
+
+/* =========================================
+   04. 자동완성 드롭다운
+   ========================================= */
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+
+  z-index: var(--z-dropdown);
+
+  max-height: 320px;
+
+  padding: 8px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+
+  background: #fff;
+
+  box-shadow: var(--shadow-dropdown);
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-input) transparent;
+}
+
+
+/* =========================================
+   05. 검색 결과 개별 항목
+   ========================================= */
+
+.option {
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+  min-height: 76px;
+
+  gap: 14px;
+
+  padding: 12px 14px;
+
+  border-radius: var(--radius-md);
+
+  cursor: pointer;
+
+  transition: background-color var(--transition-fast);
+}
+
+.option + .option {
+  margin-top: 2px;
+}
+
+.option[aria-selected='true'] {
+  background: var(--accent-light);
+}
+
+
+/* =========================================
+   06. 알약 아이콘
+   ========================================= */
+
+.medicine-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 14px;
+
+  background: var(--accent-light);
+
+  color: var(--accent-text);
+}
+
+
+/* =========================================
+   07. 약 이름 및 성분 정보
+   ========================================= */
+
+.medicine-info {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  min-width: 0;
+
+  gap: 4px;
+}
+
+.med-name {
+  color: var(--ink);
+
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1.5;
+  letter-spacing: var(--spacing-body);
+
+  overflow-wrap: anywhere;
+}
+
+.medicine-caption {
+  color: var(--secondary);
+
+  font-size: var(--font-sm);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+  letter-spacing: var(--spacing-caption);
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   08. 약 추가 아이콘
+   ========================================= */
+
+.add-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  color: var(--secondary);
+
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.option[aria-selected='true'] .add-icon {
+  color: var(--accent-text);
+
+  transform: scale(1.08);
+}
+
+
+/* =========================================
+   09. 검색 결과 없음 및 오류
+   ========================================= */
+
+.search-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 132px;
+
+  gap: 6px;
+
+  padding: 24px 16px;
+
+  color: var(--secondary);
+
+  text-align: center;
+}
+
+.search-message p {
+  max-width: 100%;
+
+  margin: 4px 0 0;
+
+  color: var(--ink);
+
+  font-size: var(--font-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.search-message span {
+  font-size: var(--font-sm);
+  line-height: 1.6;
+}
+
+.search-error {
+  color: var(--danger-text);
+}
+
+.search-error p {
+  color: var(--danger-text);
+}
+
+
+/* =========================================
+   10. 모바일 반응형
+   ========================================= */
+
+@media (max-width: 767px) {
+  .search {
+    margin-top: 16px;
+  }
+
+  .input-wrap input[type='text'] {
+    padding-left: 46px;
+
+    border-radius: 13px;
+
+    font-size: 16px;
+  }
+
+  .search-icon {
+    left: 14px;
+  }
+
+  .clear-button {
+    right: 3px;
+  }
+
+  .dropdown {
+    position: relative;
+    inset: auto;
+
+    max-height: 280px;
+
+    margin-top: 8px;
+    padding: 8px;
+
+    border-radius: 14px;
+  }
+
+  .option {
+    min-height: 72px;
+
+    gap: 10px;
+
+    padding: 10px 12px;
+
+    border-radius: 10px;
+  }
+
+  .medicine-icon {
+    width: 38px;
+    height: 38px;
+
+    border-radius: 12px;
+  }
+
+  .med-name {
+    font-size: 16px;
+  }
+
+  .medicine-caption {
+    font-size: 13px;
+  }
+
+  .add-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+
+/* =========================================
+   11. 작은 모바일 화면
+   ========================================= */
+
+@media (max-width: 375px) {
+  .option {
+    gap: 8px;
+
+    padding: 10px 8px;
+  }
+
+  .medicine-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .med-name {
+    font-size: 15px;
+  }
+
+  .medicine-caption {
+    font-size: 12px;
+  }
+
+  .input-wrap input::placeholder {
+    font-size: 14px;
+  }
+}
+</style>

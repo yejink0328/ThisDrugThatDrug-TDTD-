@@ -6,6 +6,8 @@ import { useMedStore } from '@/stores/useMedStore'
 import { useToastStore } from '@/stores/useToastStore'
 import { useSavedStore } from '@/stores/useSavedStore'
 import SavedCard from '@/components/saved/SavedCard.vue'
+import AppIcon from '@/components/common/AppIcon.vue'
+
 defineProps({
   drawerOnly: { type: Boolean, default: false },
 })
@@ -46,7 +48,12 @@ const drawerList = ref(null)
 // 삭제된 버튼 대신 다음 기록의 삭제 버튼 또는 화면 제목에 포커스를 둡니다.
 async function remove(id, fromDrawer = false) {
   const index = saved.records.findIndex(record => record.id === id)
-  saved.removeRecord(id)
+  try {
+    if (!await saved.removeRecord(id)) return
+  } catch {
+    toast.show('삭제하지 못했어요. 다시 시도해 주세요.')
+    return
+  }
   toast.show('저장한 조합을 삭제했어요.')
   await nextTick()
   const container = fromDrawer ? drawerList.value : list.value
@@ -57,13 +64,25 @@ async function remove(id, fromDrawer = false) {
 }
 </script>
 <template>
-  <section v-if="!drawerOnly" aria-labelledby="history-title">
-    <RouterLink class="button ghost" :to="{ name: 'register' }">← 처음 화면</RouterLink>
-    <h1 id="history-title" ref="heading" class="page-title" tabindex="-1">저장한 조합</h1>
-    <p class="lead">저장한 조합을 확인하고, 불러오거나 삭제할 수 있어요.</p>
-    <p v-if="saved.memoryOnly" class="caption storage-note" role="status">
-      지금은 임시 저장만 가능해요. 새로고침하거나 창을 닫으면 저장 내역이 사라질 수 있어요.
-    </p>
+  <section v-if="!drawerOnly" aria-labelledby="history-title" class="history-view">
+    <div class="history-heading">
+      <h1 id="history-title" ref="heading" class="page-title" tabindex="-1">저장한 조합</h1>
+    <span class="history-count">{{ saved.records.length }}개</span>
+  </div>
+
+  <!-- 임시 저장 안내 -->
+    <div v-if="saved.loading || saved.failed" class="storage-note" role="status">
+      <AppIcon
+        name="info"
+        :size="20"
+        aria-hidden="true"
+      />
+      <p>
+        {{ saved.loading ? '저장 내역을 불러오는 중이에요.' : '저장 내역을 불러오지 못했어요.' }}
+      </p>
+      <button v-if="saved.failed" class="button" @click="saved.fetchRecords()">다시 시도</button>
+    </div>
+    <!-- 저장한 약 조합 목록 -->
     <div ref="list" class="saved-grid">
       <SavedCard
         v-for="record in saved.records"
@@ -73,16 +92,54 @@ async function remove(id, fromDrawer = false) {
         @load="load"
         @remove="remove($event)"
       />
-      <p v-if="!saved.records.length" class="empty">저장한 복용약이 없어요. 결과 화면에서 저장해 보세요.</p>
+      <div v-if="!saved.loading && !saved.failed && !saved.records.length" class="panel history-empty">
+        <span class="empty-bookmark" aria-hidden="true">
+          <AppIcon name="bookmark" :size="32" />
+        </span>
+        <h2>아직 저장한 복용약이 없어요.</h2>
+        <p>
+          병용 주의사항을 조회한 뒤
+          현재 복용약을 저장해 보세요.
+        </p>
+        <RouterLink
+          class="button"
+          :to="{ name: 'register' }"
+        >
+          약 등록하러 가기
+
+          <AppIcon
+            name="arrow-right"
+            :size="18"
+            aria-hidden="true"
+          />
+        </RouterLink>
+      </div>
     </div>
+    <!-- 메인으로 돌아가기 -->
+    <RouterLink
+      v-if="saved.records.length"
+      class="home-link"
+      :to="{ name: 'register' }"
+    >
+      <AppIcon
+        name="arrow-left"
+        :size="18"
+        aria-hidden="true"
+      />
+
+      처음 화면
+    </RouterLink>
   </section>
 
-  <!-- 사이드바에서는 저장 기록을 간단한 카드로 표시합니다. -->
-  <div v-else ref="drawerList" class="tdtd-drawer-records">
-    <p v-if="saved.memoryOnly" class="caption" role="status">
-      이 창에서만 임시 저장돼요.
-    </p>
-    <p v-if="!saved.records.length" class="empty">저장한 복용약이 없어요.</p>
+
+    
+    <!-- 사이드바-->
+    <div v-else ref="drawerList" class="tdtd-drawer-records">
+      <p v-if="saved.loading || saved.failed" class="storage-note" role="status">
+        {{ saved.loading ? '저장 내역을 불러오는 중이에요.' : '저장 내역을 불러오지 못했어요.' }}
+      </p>
+      <button v-if="saved.failed" class="button" @click="saved.fetchRecords()">다시 시도</button>
+      <p v-if="!saved.loading && !saved.failed && !saved.records.length" class="empty">저장한 복용약이 없어요.</p>
     <SavedCard
       v-for="record in saved.records"
       :key="record.id"
@@ -95,22 +152,270 @@ async function remove(id, fromDrawer = false) {
   </div>
 </template>
 <style scoped>
+/* =========================================
+   01. 저장 내역 페이지
+   ========================================= */
+
+.history-view {
+  width: 100%;
+  max-width: var(--content-width);
+
+  margin-inline: auto;
+}
+
+
+/* =========================================
+   02. 페이지 제목 및 저장 개수
+   ========================================= */
+
+.history-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 26px;
+}
+
+.history-heading .page-title {
+  margin: 0;
+
+  color: var(--ink);
+
+  font-size: var(--font-4xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
+  letter-spacing: var(--spacing-title);
+}
+
+.history-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 32px;
+
+  padding: 5px 11px;
+
+  border-radius: 10px;
+
+  background: var(--p50);
+
+  color: var(--p700);
+
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+}
+
+
+/* =========================================
+   03. 저장 조합 카드 그리드
+   ========================================= */
+
 .saved-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  align-items: start;
-  gap: 24px;
-  margin-top: 32px;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  align-items: stretch;
+
+  gap: 22px;
+
+  min-width: 0;
 }
-.saved-grid > .empty {
-  grid-column: 1 / -1;
-}
+
+
+/* =========================================
+   04. 임시 저장 안내
+   ========================================= */
+
 .storage-note {
-  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin: 0 0 20px;
+  padding: 16px 18px;
+
+  border-radius: 14px;
+
+  background: var(--warning-light);
+
   color: var(--warning-text);
+
+  font-size: 14px;
+  line-height: 1.7;
 }
+
+.storage-note > :first-child {
+  flex-shrink: 0;
+}
+
+.storage-note p {
+  margin: 0;
+
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   05. 저장 기록 없음
+   ========================================= */
+
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  grid-column: 1 / -1;
+
+  min-height: 340px;
+
+  padding: 48px 24px;
+
+  text-align: center;
+}
+
+.empty-bookmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 68px;
+  height: 68px;
+
+  border-radius: 22px;
+
+  background: var(--p50);
+
+  color: var(--p700);
+}
+
+.history-empty h2 {
+  margin: 20px 0 8px;
+
+  color: var(--ink);
+
+  font-size: var(--font-2xl);
+  font-weight: var(--weight-semibold);
+}
+
+.history-empty p {
+  margin: 0;
+
+  color: var(--secondary);
+
+  font-size: var(--font-md);
+  line-height: 1.7;
+
+  word-break: keep-all;
+}
+
+.history-empty .button {
+  margin-top: 24px;
+}
+
+
+/* =========================================
+   06. 처음 화면 링크
+   ========================================= */
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 44px;
+
+  gap: 8px;
+
+  margin-top: 20px;
+
+  color: var(--secondary);
+
+  font-size: 15px;
+  font-weight: var(--weight-medium);
+
+  text-decoration: none;
+
+  transition: color var(--transition-fast);
+}
+
+.home-link:hover {
+  color: var(--p700);
+}
+
+
+/* =========================================
+   07. 사이드바 내부 목록
+   ========================================= */
+
 .tdtd-drawer-records {
   display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
   gap: 16px;
+
+  min-width: 0;
+}
+
+
+/* =========================================
+   08. 모바일 반응형
+   ========================================= */
+
+@media (max-width: 767px) {
+  .history-heading {
+    gap: 10px;
+
+    margin-bottom: 20px;
+  }
+
+  .history-heading .page-title {
+    font-size: 25px;
+  }
+
+  .history-count {
+    min-height: 28px;
+
+    padding: 4px 9px;
+
+    font-size: 13px;
+  }
+
+  .saved-grid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 16px;
+  }
+
+  .history-empty {
+    min-height: 300px;
+
+    padding: 36px 18px;
+  }
+
+  .history-empty h2 {
+    font-size: 19px;
+  }
+
+  .history-empty p {
+    font-size: 14px;
+  }
+
+  .storage-note {
+    padding: 14px;
+
+    font-size: 13px;
+  }
+
+  .home-link {
+    margin-top: 16px;
+
+    font-size: 14px;
+  }
 }
 </style>

@@ -4,11 +4,10 @@ import { useRouter } from 'vue-router'
 import { useMedStore } from '@/stores/useMedStore'
 import { useToastStore } from '@/stores/useToastStore'
 import { useAuthStore } from '@/stores/useAuthStore' //로그인 API
-import kakaoLoginImage from '@/assets/kakao/kakao_login_light.png'  //로그인이미지
 import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
-import NoticeBox from '@/components/common/NoticeBox.vue'
+import AppIcon from '@/components/common/AppIcon.vue'
 
 const router = useRouter()
 const med = useMedStore()
@@ -25,8 +24,8 @@ const logoutPending = ref(false)
 const candidateList = computed(() => (med.candidate ? [med.candidate] : []))
 
 const hint = computed(() => {
-  if (!med.currentMeds.length) return '복용 중인 약을 1개 이상 등록해 주세요.'
-  if (!med.candidate) return '함께 먹을 약을 선택해 주세요.'
+  if (!med.currentMeds.length) return '현재 복용 중인 약을 1개 이상 등록해 주세요.'
+  if (!med.candidate) return '비교할 약을 1개 선택해 주세요.'
   return ''
 })
 
@@ -86,177 +85,945 @@ async function signOut() {
 
 <template>
   <section aria-labelledby="register-title">
+    <!-- 메인 배너 -->
     <div class="hero">
+
+      <!-- 배너 문구 -->
       <div class="hero-copy">
-        <h1 id="register-title" tabindex="-1">이 약, 같이 먹어도 될까요?</h1>
-        <p class="lead">
-          지금 먹는 약과 함께 먹을지 고민하는 약을 등록하면 병용 여부를 확인해 드려요.
-        </p>
-      </div>
-      
-      <!-- 로그인 -->
-      <p v-if="authLoading" role="status">
-        로그인 상태 확인 중…
-      </p>
 
-      <div v-else-if="auth.isLoggedIn">
-      
-      </div>
+        <div class="hero-tag">
+          <AppIcon
+            name="pill"
+            :size="16"
+          />
 
-
-      <MedicalCenterBadge />
-      
-    </div>
-
-    <div class="registration-grid">
-      <section class="panel" aria-labelledby="current-heading">
-        <div class="panel-heading">
-          <span class="step" aria-hidden="true">1</span>
-          <div>
-            <h2 id="current-heading">현재 복용 중인 약</h2>
-            <p class="caption">약 이름을 검색해 목록에서 선택해 주세요.</p>
-          </div>
+          <span>약물 병용 정보</span>
         </div>
 
+        <h1
+          id="register-title"
+          class="hero-title"
+          tabindex="-1"
+        >
+          약을 함께 복용할 때,
+          <span>주의할 점은?</span>
+        </h1>
+
+        <p class="hero-description">
+          현재 복용약과 비교할 약을 선택하면 조합별 주의사항을 알려드려요.
+        </p>
+
+      </div>
+
+
+  <!-- 로그인 상태 안내 -->
+  <p
+    v-if="authLoading"
+    class="sr-only"
+    role="status"
+  >
+    로그인 상태 확인 중
+  </p>
+
+
+  <!-- 알약 캐릭터 -->
+  <MedicalCenterBadge class="hero-mascot" />
+
+</div>
+    <!-- =====================================
+     약 등록 영역
+     ===================================== -->
+    <div class="registration-grid">
+      <!-- 01. 현재 복용 중인 약 -->
+      <section class="panel medicine-panel current-panel" aria-labelledby="current-heading">
+         <!-- 카드 제목 -->
+        <div class="panel-heading">
+          <span class="step" aria-hidden="true">1</span>
+            <h2 id="current-heading">현재 복용 중인 약</h2>
+            <!-- 등록한 약 개수 -->
+            <span
+              v-if="med.currentMeds.length > 0"
+              class="medicine-count"
+            >
+              {{ med.currentMeds.length }}개
+            </span>
+        </div>
+        <!-- 카드 설명 -->
+        <p class="panel-description">
+          복용 중인 약을 하나 이상 추가해 주세요.
+        </p>
+
+        <!-- 현재 복용약 검색 -->
         <MedSearch
           ref="currentSearch"
           name="current"
-          placeholder="예: 타이레놀"
+          label="현재 복용약 이름"
+          placeholder="약 이름 검색 (예: 타이레놀)"
           list-label="현재 복용 중인 약 검색 결과"
           @select="onSelectCurrent"
         />
+        <!-- 현재 복용약 목록 -->
         <MedList
           :meds="med.currentMeds"
           label="현재 복용 중인 약 목록"
-          empty-text="아직 등록한 약이 없어요. 위에서 약을 검색해 추가해 주세요."
+          empty-text="아직 추가한 약이 없어요."
           @remove="onRemoveCurrent"
           @emptied="currentSearch?.focus()"
         />
       </section>
 
-      <section class="panel" aria-labelledby="candidate-heading">
+      <!-- 02. 비교할 약 -->
+      <section class="panel medicine-panel candidate-panel" aria-labelledby="candidate-heading">
+        <!-- 카드 제목 -->
         <div class="panel-heading">
           <span class="step" aria-hidden="true">2</span>
-          <div>
-            <h2 id="candidate-heading">함께 먹을지 고민하는 약</h2>
-            <p class="caption">한 가지만 등록할 수 있어요.</p>
-          </div>
+            <h2 id="candidate-heading">비교할 약</h2>     
+        <!-- 등록한 약 개수 -->
+        <span
+          v-if="candidateList.length > 0"
+          class="medicine-count"
+        >
+        {{ candidateList.length }}개
+        </span>
         </div>
+        <!-- 카드 설명 -->
+        <p class="panel-description">
+          현재 복용약과 비교할 약 한 가지를 선택해 주세요.
+        </p>
 
+        <!-- 비교할 약 검색 -->
         <MedSearch
           ref="candidateSearch"
           name="candidate"
-          placeholder="예: 부루펜"
-          list-label="함께 먹을지 고민하는 약 검색 결과"
+          label="비교할 약 이름"
+          placeholder="약 이름 검색 (예: 부루펜)"
+          list-label="비교할 약 검색 결과"
           @select="onSelectCandidate"
         />
+
+        <!-- 비교할 약 목록 -->
         <MedList
           :meds="candidateList"
-          label="함께 먹을지 고민하는 약 목록"
+          label="비교할 약 목록"
+          empty-text="비교할 약을 선택해 주세요."
           @remove="onRemoveCandidate"
           @emptied="candidateSearch?.focus()"
         />
+        
+      </section>
+    </div>
+
+
+
+      <!-- =====================================
+          주의사항 조회 버튼
+          ===================================== -->
+
+      <div class="check-section">
 
         <button
-          class="button primary-action"
+          class="button primary-action check-button"
           type="button"
           aria-describedby="check-hint"
           :disabled="!med.canCheck"
           @click="goResult"
         >
-          먹어도 되는지 검색하러 가기
-        </button>
-        <p id="check-hint" class="caption hint">{{ hint }}</p>
-      </section>
-    </div>
+          <span>주의사항 조회하기</span>
 
-    <NoticeBox title="이 결과는 복용 안전성을 보장하지 않아요.">
-      이 앱은 식약처 DUR 정보를 바탕으로 한 참고용 안내예요. 제형·용량·복용 방법은 구분하지 않아요.
-      실제 복용 판단은 반드시 의사·약사와 상담해 주세요.
-    </NoticeBox>
+          <span class="check-arrow">
+            <AppIcon
+              name="arrow-right"
+              :size="19"
+              :stroke-width="2"
+            />
+          </span>
+        </button>
+
+        <!-- 화면 읽기 프로그램을 위한 안내 -->
+        <p
+          id="check-hint"
+          class="sr-only"
+          aria-live="polite"
+        >
+          {{ hint }}
+        </p>
+
+      </div>
+
+
+      <!-- =====================================
+          의료 정보 안내
+          ===================================== -->
+
+      <div class="medical-notice">
+
+        <AppIcon
+          name="info"
+          :size="17"
+        />
+
+        <p>
+          식약처 DUR 정보를 바탕으로 한 참고용 안내예요. 제형·용량·복용 방법은 구분하지 않아요. 실제 복용 여부는 의사·약사와 상담해 주세요.
+        </p>
+
+      </div>
   </section>
 </template>
 
 <style scoped>
+/* =========================================
+   01. 메인 배너
+   ========================================= */
+
 .hero {
+  position: relative;
+  isolation: isolate;
+
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 48px;
-}
-.hero-copy {
-  flex: 1 1 440px;
-  min-width: 0;
-  max-width: 720px;
-}
-.registration-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: 32px;
-  align-items: start;
-}
-.registration-grid > .panel {
-  background: var(--bg);
-  border: 0;
-}
-.panel-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.panel-heading .caption {
-  margin-top: 4px;
-}
-.step {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  background: var(--p100);
-  color: var(--p500);
-  font-weight: 700;
-}
-.primary-action {
+
   width: 100%;
-  min-height: 56px;
-  margin-top: 32px;
-}
-.primary-action:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 2px var(--p300);
-}
-.primary-action:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: none;
-}
-.primary-action:disabled {
-  background: var(--surface);
-  color: var(--secondary);
-  border-color: var(--disabled);
-  box-shadow: none;
-}
-.hint {
-  margin-top: 8px;
-  text-align: center;
+  min-height: 202px;
+
+  margin-bottom: var(--space-6);
+
+  padding: 34px 46px;
+
+  background: var(--gradient-hero);
+  border-radius: var(--radius-hero);
+
+  overflow: hidden;
 }
 
-@media (max-width: 560px) {
+
+/* =========================================
+   02. 배너 텍스트 영역
+   ========================================= */
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+
+  width: calc(100% - 320px);
+  min-width: 0;
+}
+
+
+/* =========================================
+   03. 배너 태그
+   ========================================= */
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  width: fit-content;
+
+  padding: 5px 12px;
+
+  background: rgba(255, 255, 255, 0.72);
+  color: #4845cf;
+
+  border-radius: var(--radius-sm);
+
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+
+/* =========================================
+   04. 배너 제목
+   ========================================= */
+
+.hero-title {
+  margin-top: var(--space-2);
+
+  color: var(--ink);
+
+  font-size: var(--font-hero);
+  font-weight: var(--weight-extrabold);
+  line-height: 1.35;
+  letter-spacing: var(--spacing-title);
+
+  word-break: keep-all;
+}
+
+.hero-title span {
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   05. 배너 설명
+   ========================================= */
+
+.hero-description {
+  margin-top: 6px;
+
+  color: #49577c;
+
+  font-size: 17px;
+  font-weight: var(--weight-regular);
+  line-height: 1.6;
+
+  word-break: keep-all;
+}
+
+
+/* =========================================
+   06. 캐릭터 위치
+   ========================================= */
+
+.hero .hero-mascot {
+  position: absolute;
+
+  top: 50%;
+  right: 46px;
+
+  z-index: 0;
+
+  transform: translateY(-50%);
+
+  transform-origin: right center;
+}
+
+
+/* =========================================
+   07. 태블릿
+   ========================================= */
+
+@media (max-width: 1023px) {
   .hero {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 24px;
+    min-height: 190px;
+
+    padding: 28px 32px;
   }
+
   .hero-copy {
-    flex: auto;
-    max-width: 100%;
+    width: calc(100% - 245px);
   }
-  .medical-center {
-    align-self: flex-end;
+
+  .hero-title {
+    font-size: 30px;
   }
+
+  .hero-description {
+    font-size: var(--font-md);
+  }
+
+  .hero .hero-mascot {
+    right: 28px;
+
+    transform: translateY(-50%) scale(0.78);
+  }
+}
+
+
+/* =========================================
+   08. 모바일
+   ========================================= */
+
+@media (max-width: 767px) {
+  .hero {
+    display: block;
+
+    min-height: 0;
+
+    padding: 22px 20px;
+
+    margin-bottom: var(--space-4);
+  }
+
+  .hero-copy {
+    width: 100%;
+  }
+
+  .hero-tag {
+    padding: 5px 10px;
+
+    font-size: 13px;
+  }
+
+  .hero-title {
+    max-width: calc(100% - 105px);
+
+    margin-top: var(--space-3);
+
+    font-size: var(--font-hero);
+    line-height: 1.36;
+  }
+
+  .hero-title span {
+    display: block;
+  }
+
+  .hero-description {
+    margin-top: var(--space-3);
+
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .hero .hero-mascot {
+    top: 38px;
+    right: 3px;
+
+    transform: scale(0.44);
+    transform-origin: right top;
+  }
+}
+
+
+/* =========================================
+   09. 소형 모바일
+   ========================================= */
+
+@media (max-width: 375px) {
+  .hero {
+    padding: 20px 16px;
+  }
+
+  .hero-title {
+    max-width: calc(100% - 92px);
+
+    font-size: 21px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+  }
+
+  .hero .hero-mascot {
+    top: 38px;
+    right: 0;
+
+    transform: scale(0.36);
+  }
+}
+
+/* =========================================
+   09. 약 등록 카드 레이아웃
+   ========================================= */
+
+.registration-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: var(--card-gap);
+
+  align-items: stretch;
+}
+
+
+/* =========================================
+   10. 약 등록 카드
+   ========================================= */
+
+.medicine-panel {
+  min-width: 0;
+  min-height: 356px;
+
+  padding: 28px 30px;
+
+  background: var(--white);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+
+  box-shadow: var(--shadow-card);
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+
+/* =========================================
+   11. 현재 복용약 포인트 컬러
+   ========================================= */
+
+.current-panel {
+  --accent: var(--p500);
+  --accent-light: var(--p50);
+  --accent-text: var(--p700);
+}
+
+
+/* =========================================
+   12. 비교할 약 포인트 컬러
+   ========================================= */
+
+.candidate-panel {
+  --accent: var(--mint);
+  --accent-light: var(--mint-light);
+  --accent-text: var(--mint-text);
+}
+
+
+/* =========================================
+   13. 카드 제목 영역
+   ========================================= */
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+
+  gap: 14px;
+}
+
+.panel-heading h2 {
+  min-width: 0;
+
+  color: var(--ink);
+
+  font-size: var(--font-2xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
+  letter-spacing: var(--spacing-title);
+}
+
+
+/* =========================================
+   14. 숫자 태그
+   ========================================= */
+
+.step {
+  display: inline-grid;
+  place-items: center;
+
+  width: 32px;
+  height: 32px;
+
+  flex-shrink: 0;
+
+  background: var(--accent-light);
+  color: var(--accent);
+
+  border-radius: 10px;
+
+  font-size: var(--font-md);
+  font-weight: var(--weight-extrabold);
+  line-height: 1;
+}
+
+
+/* =========================================
+   15. 등록된 약 개수
+   ========================================= */
+
+.medicine-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 28px;
+
+  margin-left: auto;
+
+  padding: 4px 11px;
+
+  flex-shrink: 0;
+
+  background: var(--accent-light);
+  color: var(--accent-text);
+
+  border-radius: var(--radius-sm);
+
+  font-size: var(--font-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   16. 카드 안내 문구
+   ========================================= */
+
+.panel-description {
+  margin-top: var(--space-2);
+
+  color: var(--secondary);
+
+  font-size: var(--font-md);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-normal);
+
+  word-break: keep-all;
+}
+
+
+/* =========================================
+   17. 조회 버튼 영역
+   ========================================= */
+
+.check-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  margin-top: var(--space-7);
+}
+
+
+/* =========================================
+   18. 주의사항 조회 버튼
+   ========================================= */
+
+.check-button.primary-action {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: fit-content;
+  max-width: 100%;
+
+  min-height: var(--button-height-lg);
+
+  gap: 18px;
+
+  padding: 10px 13px 10px 26px;
+
+  border: 0;
+  border-radius: var(--radius-full);
+
+  background: var(--p100);
+  color: var(--button-text);
+
+  font-size: var(--font-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+
+/* 버튼 그라데이션 레이어 */
+
+.check-button::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: -1;
+
+  border-radius: inherit;
+
+  background: var(--gradient-button);
+
+  opacity: 1;
+
+  transition: opacity var(--transition-fast);
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   19. 버튼 내부 화살표
+   ========================================= */
+
+.check-arrow {
+  display: inline-grid;
+  place-items: center;
+
+  width: 30px;
+  height: 30px;
+
+  flex-shrink: 0;
+
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--button-text);
+
+  border-radius: var(--radius-circle);
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+
+/* =========================================
+   20. 조회 버튼 Hover
+   ========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .check-button.primary-action:not(:disabled):hover {
+    background-color: var(--p600);
+    color: var(--white);
+
+    box-shadow: var(--shadow-button);
+
+    transform: translateY(-2px);
+  }
+
+  .check-button:not(:disabled):hover::before {
+    opacity: 0;
+  }
+
+  .check-button:not(:disabled):hover .check-arrow {
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--white);
+
+    transform: translateX(2px);
+  }
+}
+
+
+/* =========================================
+   21. 조회 버튼 키보드 선택
+   ========================================= */
+
+.check-button.primary-action:not(:disabled):focus-visible {
+  background-color: var(--p600);
+  color: var(--white);
+
+  box-shadow: var(--shadow-button);
+}
+
+.check-button:not(:disabled):focus-visible::before {
+  opacity: 0;
+}
+
+.check-button:not(:disabled):focus-visible .check-arrow {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+}
+
+
+/* =========================================
+   22. 조회 버튼 클릭
+   ========================================= */
+
+.check-button.primary-action:not(:disabled):active {
+  background-color: var(--p700);
+  color: var(--white);
+
+  transform: scale(0.98);
+
+  box-shadow: none;
+}
+
+.check-button:not(:disabled):active::before {
+  opacity: 0;
+}
+
+.check-button:not(:disabled):active .check-arrow {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+}
+
+
+/* =========================================
+   23. 조회 버튼 비활성화
+   ========================================= */
+
+.check-button.primary-action:disabled {
+  background: #e6eafa;
+  color: var(--disabled-text);
+
+  box-shadow: none;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+.check-button:disabled::before {
+  opacity: 0;
+}
+
+.check-button:disabled .check-arrow {
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--disabled-text);
+}
+
+
+/* =========================================
+   24. 하단 의료 정보 안내
+   ========================================= */
+
+.medical-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  margin-top: 18px;
+
+  color: var(--secondary);
+}
+
+.medical-notice p {
+  font-size: 15px;
+  font-weight: var(--weight-regular);
+  line-height: var(--line-normal);
+
+  text-align: center;
+  word-break: keep-all;
+}
+
+
+/* =========================================
+   25. 태블릿
+   ========================================= */
+
+@media (max-width: 1023px) {
+  .medicine-panel {
+    min-height: 330px;
+
+    padding: var(--card-padding);
+  }
+
   .panel-heading {
-    gap: 8px;
+    gap: var(--space-3);
+  }
+
+  .panel-heading h2 {
+    font-size: var(--font-xl);
+  }
+
+  .panel-description {
+    font-size: 15px;
+  }
+}
+
+
+/* =========================================
+   26. 모바일
+   ========================================= */
+
+@media (max-width: 767px) {
+  .registration-grid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: var(--card-gap);
+  }
+
+  .medicine-panel {
+    min-height: 0;
+
+    padding: var(--card-padding);
+
+    border-radius: var(--radius-card);
+  }
+
+  .panel-heading {
+    gap: 10px;
+  }
+
+  .panel-heading h2 {
+    font-size: 19px;
+  }
+
+  .step {
+    width: 30px;
+    height: 30px;
+
+    font-size: 15px;
+  }
+
+  .medicine-count {
+    min-height: 26px;
+
+    padding: 4px 9px;
+
+    font-size: 13px;
+  }
+
+  .panel-description {
+    margin-top: 7px;
+
+    font-size: 15px;
+  }
+
+  .check-section {
+    margin-top: 22px;
+  }
+
+  .check-button.primary-action {
+    min-height: 50px;
+
+    padding: 10px 13px 10px 24px;
+
+    font-size: 17px;
+
+    gap: 16px;
+  }
+
+  .medical-notice {
+    align-items: flex-start;
+
+    margin-top: var(--space-4);
+
+    padding-inline: var(--space-3);
+  }
+
+  .medical-notice p {
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .medical-notice .icon {
+    margin-top: 2px;
+  }
+}
+
+
+/* =========================================
+   27. 소형 모바일
+   ========================================= */
+
+@media (max-width: 375px) {
+  .panel-heading {
+    gap: var(--space-2);
+  }
+
+  .panel-heading h2 {
+    font-size: var(--font-lg);
+  }
+
+  .panel-description {
+    font-size: var(--font-sm);
+  }
+
+  .medicine-count {
+    padding-inline: 8px;
+  }
+
+  .check-button.primary-action {
+    font-size: var(--font-md);
+
+    gap: var(--space-3);
+  }
+
+  .medical-notice {
+    padding-inline: var(--space-1);
+  }
+}
+
+/* 초소형 모바일 대응 */
+@media (max-width: 350px) {
+  .hero-title {
+    font-size: 19px;
   }
 }
 </style>

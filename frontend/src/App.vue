@@ -4,6 +4,10 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/common/AppHeader.vue'
 import AppToast from '@/components/common/AppToast.vue'
 import SavedSidebar from '@/components/saved/SavedSidebar.vue'
+import { useSavedStore } from '@/stores/useSavedStore'
+
+// 로그인 상태가 바뀔 때 회원별 목록을 초기화하고 다시 조회합니다.
+useSavedStore()
 
 const route = useRoute()
 const sidebarOpen = ref(false)
@@ -29,14 +33,35 @@ watch(
 
 <style scoped>
 main {
-  max-width: 1040px;
-  margin: auto;
-  padding: 48px 16px;
+  width: 100%;
+
+  max-width: calc(
+    var(--content-width) + var(--page-padding) * 2
+  );
+
+  min-width: 0;
+
+  margin-inline: auto;
+
+  padding:
+    var(--space-11)
+    var(--page-padding)
+    var(--space-16);
+
+  scroll-margin-top: var(--header-height);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 1023px) {
   main {
-    padding: 32px 16px;
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-12);
+  }
+}
+
+@media (max-width: 767px) {
+  main {
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-10);
   }
 }
 </style>

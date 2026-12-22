@@ -1,85 +1,85 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
-const storageKey = 'tdtd.saved-medicines.v1'
-function isSavedRecord(record) {
-  return record
-    && typeof record.id === 'string'
-    && typeof record.name === 'string'
-    && typeof record.savedAt === 'string'
-    && Number.isFinite(Date.parse(record.savedAt))
-    && Array.isArray(record.medicines)
-    && record.medicines.length > 0
-    && record.medicines.every(medicine =>
-      medicine
-      && ['string', 'number'].includes(typeof medicine.id)
-      && typeof medicine.name === 'string'
-      && typeof medicine.ingredient === 'string',
-    )
-}
-// 결과 화면, 저장 내역, 사이드바가 같은 목록을 공유합니다.
+import { ref, watch } from 'vue'
+import { useAuthStore } from '@/stores/useAuthStore'
+import { getSavedCombinations, createSavedCombination, deleteSavedCombination } from '@/api/savedApi'
+
 export const useSavedStore = defineStore('saved-medicines', () => {
+  const auth = useAuthStore()
   const records = ref([])
-  const memoryOnly = ref(false)
-  let sequence = 0
-  // 저장소가 막혀 있거나 형식을 읽을 수 없으면 열린 앱에서만 기록을 유지합니다.
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
-    if (!Array.isArray(stored) || !stored.every(isSavedRecord)) {
-      throw new Error('저장 형식 오류')
-    }
-    records.value = stored
-  } catch {
-    memoryOnly.value = true
+  const loading = ref(false)
+  const failed = ref(false)
+  let generation = 0
+  let listRequest = 0
+
+  // 소유자를 알 수 없는 과거 기록은 어느 계정에도 이전하지 않습니다.
+  try { localStorage.removeItem('tdtd.saved-medicines.v1') } catch { /* 저장소 접근 불가 */ }
+
+  function reset() {
+    generation++
+    listRequest++
+    records.value = []
+    loading.value = false
+    failed.value = false
   }
-  // 화면 목록을 바꾼 뒤 브라우저 저장소에도 기록합니다.
-  function updateRecords(nextRecords) {
-    records.value = nextRecords
-    if (memoryOnly.value) return
+
+  function handleError(error, version) {
+    if (version === generation && error.response?.status === 401) auth.member = null
+  }
+
+  async function fetchRecords() {
+    if (!auth.isLoggedIn) return
+    const version = generation
+    const request = ++listRequest
+    loading.value = true
+    failed.value = false
     try {
-      localStorage.setItem(storageKey, JSON.stringify(nextRecords))
-    } catch {
-      memoryOnly.value = true
+      const data = await getSavedCombinations()
+      if (version === generation && request === listRequest) records.value = data
+    } catch (error) {
+      handleError(error, version)
+      if (version === generation && request === listRequest) failed.value = true
+    } finally {
+      if (version === generation && request === listRequest) loading.value = false
     }
   }
-  function addRecord(medicines, name = '') {
+
+  watch(() => auth.member?.id, () => {
+    reset()
+    if (auth.isLoggedIn) void fetchRecords()
+  }, { immediate: true, flush: 'sync' })
+
+  async function addRecord(medicines, name = '') {
+    if (!auth.isLoggedIn) return 'unauthorized'
     if (!medicines.length) return 'empty'
-
-    //사용중인 이름이면 name으로 등록못하도록
-    //records에 저장되어있는 데이터 중 "name"만 뽑아서 usedName에 저장
-    const usedNames = new Set(records.value.map(record => record.name.trim()))
-    let recordName = name.trim();
-
-    if(recordName) {
-      if(usedNames.has(recordName)) return 'duplicate'
-    } else {
-      let number = records.value.length +1 //records 안에 있는 데이터의 수 +1
-      while (usedNames.has(`복용약 ${number}`)){
-        number ++ // '복용약 3' 처럼 뒤의 숫자가 같은 저장명이있으면 번호를 1씩 올려서 
-        // 저장명 옆에 표시될 숫자를 결정할때까지 반복함
-      }
-      recordName = `복용약 ${number}`
+    const version = generation
+    try {
+      await createSavedCombination({ name: name.trim(), drugIds: medicines.map(m => m.id) })
+      if (version !== generation) return 'cancelled'
+      await fetchRecords()
+      return version === generation ? 'added' : 'cancelled'
+    } catch (error) {
+      if (version !== generation) return 'cancelled'
+      handleError(error, version)
+      if (error.response?.status === 401) return 'unauthorized'
+      if (error.response?.status === 409) return 'duplicate'
+      throw error
     }
-  
-
-    // 표시에 필요한 필드만 복사합니다. 불러오기에서는 ID로 최신 약 정보를 요청합니다.
-    const nextNumber = records.value.reduce((number, record) => {
-      const match = /^복용약 (\d+)$/.exec(record.name)
-      return match ? Math.max(number, Number(match[1]) + 1) : number
-    }, 1)
-    const now = new Date()
-    const record = {
-      id: `${now.getTime()}-${sequence++}`,
-      name: name.trim() || `복용약 ${nextNumber}`,
-      savedAt: now.toISOString(),
-      medicines: medicines.map(({ id, name, ingredient }) => ({ id, name, ingredient })),
-    }
-    updateRecords([record, ...records.value])
-    return 'added' // resultView.vue화면으로 이어짐
   }
 
-
-  function removeRecord(id) {
-    updateRecords(records.value.filter(record => record.id !== id))
+  async function removeRecord(id) {
+    if (!auth.isLoggedIn) return false
+    const version = generation
+    try {
+      await deleteSavedCombination(id)
+      if (version !== generation) return false
+      await fetchRecords()
+      return version === generation
+    } catch (error) {
+      if (version !== generation) return false
+      handleError(error, version)
+      throw error
+    }
   }
-  return { records, memoryOnly, addRecord, removeRecord }
+
+  return { records, loading, failed, reset, fetchRecords, addRecord, removeRecord }
 })
