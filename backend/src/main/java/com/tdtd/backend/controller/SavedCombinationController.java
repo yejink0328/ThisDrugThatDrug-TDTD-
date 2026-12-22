@@ -10,11 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import com.tdtd.backend.domain.SavedMedicine;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import org.springframework.http.ResponseEntity;
@@ -136,71 +131,4 @@ public class SavedCombinationController {
     private void requireOrigin(String origin) {
         if (!frontendUrl.equals(origin)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
-        @Test
-    void getsCombinationUsingSessionMember() {
-        var combination =
-                new SavedCombinationService.CombinationResponse(
-                        3L,
-                        "아침약",
-                        java.time.LocalDateTime.now(),
-                        List.of()
-                );
-
-        when(service.get(7L, 3L))
-                .thenReturn(combination);
-
-        var response = new MockHttpServletResponse();
-
-        var result = controller.get(
-                signedIn(7L),
-                response,
-                3L
-        );
-
-        assertEquals(3L, result.id());
-        assertEquals("아침약", result.name());
-        assertEquals("no-store", response.getHeader("Cache-Control"));
-
-        verify(service).get(7L, 3L);
-    }
-
-    @Test
-    void rejectsAnonymousCombinationLookup() {
-        var request = new MockHttpServletRequest();
-        var response = new MockHttpServletResponse();
-
-        var error = assertThrows(
-                ResponseStatusException.class,
-                () -> controller.get(request, response, 3L)
-        );
-
-        assertEquals(
-                HttpStatus.UNAUTHORIZED,
-                error.getStatusCode()
-        );
-
-        verifyNoInteractions(service);
-    }
-
-    @Test
-    void cannotGetAnotherMembersCombination() {
-        when(service.get(8L, 3L))
-                .thenThrow(
-                        new ResponseStatusException(HttpStatus.NOT_FOUND)
-                );
-
-        var error = assertThrows(
-                ResponseStatusException.class,
-                () -> controller.get(
-                        signedIn(8L),
-                        new MockHttpServletResponse(),
-                        3L
-                )
-        );
-
-        assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
-
-        verify(service).get(8L, 3L);
-    }
-
 }
