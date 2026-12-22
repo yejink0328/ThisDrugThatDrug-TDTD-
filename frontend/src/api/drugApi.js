@@ -61,7 +61,8 @@ export async function checkCombination(currentMeds, candidate) {
 
 // 판정 결과를 AI가 쉬운 말로 풀어 쓴 설명을 가져옵니다.
 // AI 호출은 오래 걸릴 수 있어 이 요청만 대기 시간을 늘립니다.
-export async function explainCombination(currentMeds, candidate) {
+// symptom: 등록 화면에서 적은 증상(선택). 비어 있으면 보내지 않아요.
+export async function explainCombination(currentMeds, candidate, symptom = '') {
   if (USE_MOCK) {
     await wait()
     return '백엔드 없이 화면만 보는 중이라 AI 설명을 만들 수 없어요.'
@@ -72,6 +73,7 @@ export async function explainCombination(currentMeds, candidate) {
     {
       newId: candidate.id,
       existingIds: currentMeds.map(drug => drug.id),
+      symptom: symptom.trim() || undefined,
     },
     { timeout: 60000 },
   )
@@ -81,7 +83,7 @@ export async function explainCombination(currentMeds, candidate) {
 // 판정 결과에 대해 AI에게 질문하고 답을 받아옵니다.
 // question 에는 { questionId } (예상 질문) 또는 { question } (직접 쓴 질문) 중 하나만 넣습니다.
 // 돌려주는 값: { answer, cached, remaining(오늘 남은 질문 수), limit(하루 한도) }
-export async function askQuestion(currentMeds, candidate, { questionId, question }) {
+export async function askQuestion(currentMeds, candidate, { questionId, question }, symptom = '') {
   if (USE_MOCK) {
     await wait()
     return { answer: '백엔드 없이 화면만 보는 중이라 답을 만들 수 없어요.', cached: false, remaining: 2, limit: 3 }
@@ -94,6 +96,7 @@ export async function askQuestion(currentMeds, candidate, { questionId, question
       existingIds: currentMeds.map(drug => drug.id),
       questionId,
       question,
+      symptom: symptom.trim() || undefined,
     },
     { timeout: 60000 },
   )

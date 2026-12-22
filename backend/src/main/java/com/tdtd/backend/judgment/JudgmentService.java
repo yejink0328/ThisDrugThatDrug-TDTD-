@@ -122,8 +122,9 @@ public class JudgmentService {
     private static Finding outOfScope(List<String> names, boolean hasOtherFindings) {
         String joined = String.join(", ", names);
         String msg = hasOtherFindings
-            ? "일부 성분(" + joined + ")은 DUR 규칙으로 확인하지 못했어요."
-            : "DUR 정보에서는 해당되지 않았어요. 다만 일부 성분(" + joined + ")은 확인 범위 밖이에요.";
+            ? "일부 성분(" + joined + ")은 DUR 정보에서 찾지 못해 확인하지 못했어요."
+            : "확인한 성분에서는 DUR 정보에 해당되는 내용이 없었어요. 다만 일부 성분(" + joined
+              + ")은 DUR 정보에서 찾지 못해 확인하지 못했어요.";
         return new Finding("OUT_OF_SCOPE", Level.INFO.code(), msg, null, null, null, null, null, names);
     }
 

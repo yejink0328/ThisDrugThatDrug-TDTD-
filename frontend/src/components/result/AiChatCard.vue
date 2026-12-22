@@ -7,6 +7,7 @@ import { askQuestion } from '@/api/drugApi'
 const props = defineProps({
   currentMeds: { type: Array, required: true },
   candidate: { type: Object, required: true },
+  symptom: { type: String, default: '' }, // 등록 화면에서 적은 증상(선택)
 })
 
 const MAX_LENGTH = 100
@@ -14,7 +15,6 @@ const QUESTIONS = [
   { id: 'why', text: '왜 이런 결과가 나왔나요?' },
   { id: 'careful', text: '같이 먹을 때 무엇을 조심해야 하나요?' },
   { id: 'timing', text: '시간 간격을 두고 먹으면 되나요?' },
-  { id: 'level', text: "'위험'과 '주의 필요'는 무엇이 달라요?" },
   { id: 'ask', text: '병원이나 약국에서 뭐라고 물어보면 되나요?' },
 ]
 
@@ -28,7 +28,7 @@ let seq = 0
 
 // 약 조합이 바뀌면 이전 대화를 지웁니다.
 const signature = computed(
-  () => `${props.candidate.id}|${props.currentMeds.map(drug => drug.id).join(',')}`,
+  () => `${props.candidate.id}|${props.currentMeds.map(drug => drug.id).join(',')}|${props.symptom.trim()}`,
 )
 watch(signature, () => {
   draft.value = ''
@@ -50,7 +50,7 @@ async function send({ questionId, question, label }) {
   loading.value = true
   notice.value = ''
   try {
-    const result = await askQuestion(props.currentMeds, props.candidate, { questionId, question })
+    const result = await askQuestion(props.currentMeds, props.candidate, { questionId, question }, props.symptom)
     if (requested !== signature.value) return // 기다리는 사이에 조합이 바뀌었어요
     thread.value.push({ key: ++seq, question: label, answer: result.answer })
     remaining.value = result.remaining

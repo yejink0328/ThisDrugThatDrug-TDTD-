@@ -11,7 +11,7 @@ const findingNames = {
   CONTRAINDICATION: '병용금기',
   INGREDIENT_DUPLICATE: '성분 중복',
   EFFICACY_DUPLICATE: '효능군 중복',
-  OUT_OF_SCOPE: '조회 범위',
+  OUT_OF_SCOPE: '정보 없음',
   UNKNOWN_DRUG: '약 정보 미확인',
 }
 

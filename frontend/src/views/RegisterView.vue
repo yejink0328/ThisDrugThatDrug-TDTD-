@@ -6,6 +6,7 @@ import { useToastStore } from '@/stores/useToastStore'
 import { useAuthStore } from '@/stores/useAuthStore' //로그인 API
 import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
+import SymptomField from '@/components/register/SymptomField.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 
@@ -223,6 +224,9 @@ async function signOut() {
           @remove="onRemoveCandidate"
           @emptied="candidateSearch?.focus()"
         />
+
+        <!-- 약을 더하려는 이유(증상) -->
+        <SymptomField />
         
       </section>
     </div>

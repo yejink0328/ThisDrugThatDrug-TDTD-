@@ -27,7 +27,8 @@ public class AiController {
 
     public record ExplainRequest(
         @NotBlank @Pattern(regexp = "\\d{1,20}") String newId,
-        @Size(max = 15) List<@Pattern(regexp = "\\d{1,20}") String> existingIds) {}
+        @Size(max = 15) List<@Pattern(regexp = "\\d{1,20}") String> existingIds,
+        @Size(max = 600) String symptom) {}
 
     /** cached = true 이면 이미 만들어 둔 설명을 다시 보여 준 것이다. */
     public record ExplainResponse(String explanation, boolean cached) {}
@@ -37,7 +38,8 @@ public class AiController {
         @NotBlank @Pattern(regexp = "\\d{1,20}") String newId,
         @Size(max = 15) List<@Pattern(regexp = "\\d{1,20}") String> existingIds,
         @Pattern(regexp = "[a-z]{2,12}") String questionId,
-        @Size(max = 300) String question) {}
+        @Size(max = 300) String question,
+        @Size(max = 600) String symptom) {}
 
     /** remaining = 오늘 이 조합에서 더 할 수 있는 질문 수, limit = 하루 한도 */
     public record AskResponse(String answer, boolean cached, int remaining, int limit) {}
@@ -52,7 +54,7 @@ public class AiController {
 
     @PostMapping("/explain")
     public ExplainResponse explain(@Valid @RequestBody ExplainRequest request) {
-        var result = service.explain(request.newId(), request.existingIds());
+        var result = service.explain(request.newId(), request.existingIds(), request.symptom());
         return new ExplainResponse(result.text(), result.cached());
     }
 
@@ -62,7 +64,8 @@ public class AiController {
         Object memberId = session.getAttribute(MEMBER_ID);
         boolean member = memberId != null;
         String viewerKey = member ? "m" + memberId : "s" + session.getId();
-        var answer = chat.ask(request.newId(), request.existingIds(), request.questionId(), request.question(), viewerKey, member);
+        var answer = chat.ask(request.newId(), request.existingIds(), request.questionId(), request.question(),
+            request.symptom(), viewerKey, member);
         return new AskResponse(answer.text(), answer.cached(), answer.remaining(), answer.limit());
     }
 

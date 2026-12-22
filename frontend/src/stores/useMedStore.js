@@ -7,6 +7,9 @@ export const useMedStore = defineStore('med', () => {
 
   // 비교할 약
   const candidate = ref(null)
+  // 비교할 약을 더하려는 이유(새로 생긴 증상). 선택 입력이고 AI 설명·질문에 함께 보냅니다.
+  const SYMPTOM_MAX = 200
+  const symptom = ref('')
 
   // 회원 변경 전후의 요청과 화면 상태를 구분합니다.
   const sessionVersion = ref(0)
@@ -67,6 +70,8 @@ export const useMedStore = defineStore('med', () => {
   return {
     currentMeds,
     candidate,
+    symptom,
+    SYMPTOM_MAX,
     sessionVersion,
     canCheck,
     addCurrent,
