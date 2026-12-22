@@ -548,7 +548,7 @@ async function signOut() {
 
   padding: 28px 30px;
 
-  background: var(--white);
+  background: var(--surface-light);
 
   border-radius: var(--radius-card);
 }
