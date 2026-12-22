@@ -60,11 +60,12 @@ export const useMedStore = defineStore('med', () => {
     })
   }
 
-  // 로그아웃, 회원 탈퇴, 계정 변경 시 복약정보 초기화
+  // 로그아웃, 회원 탈퇴, 계정 변경 시 복약정보 및 증상 초기화
   function reset() {
     sessionVersion.value++
     currentMeds.value = []
     candidate.value = null
+    symptom.value = ''
   }
 
   return {

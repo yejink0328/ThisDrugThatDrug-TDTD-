@@ -172,7 +172,7 @@ async function runSearch() {
 
     items.value = result
     errorMessage.value = ''
-        status.value = result.length
+    status.value = result.length
       ? `${result.length}개의 검색 결과가 있어요.`
       : '검색 결과가 없어요. 제품명을 확인해 주세요. 아직 등록되지 않은 약은 검색되지 않을 수 있어요.'
     } catch {

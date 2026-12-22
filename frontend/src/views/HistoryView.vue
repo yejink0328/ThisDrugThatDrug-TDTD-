@@ -19,6 +19,7 @@ const med = useMedStore()
 const auth = useAuthStore()
 const router = useRouter()
 const loadingId = ref(null)
+const deletingIds = ref(new Set())
 // 저장한 약 ID를 기존 API에 넘긴 뒤, 조회된 약들을 등록 화면 스토어에 넣습니다.
 async function load(record) {
   if (loadingId.value !== null) return
@@ -114,21 +115,65 @@ const list = ref(null)
 const drawerList = ref(null)
 
 // 삭제된 버튼 대신 다음 기록의 삭제 버튼 또는 화면 제목에 포커스를 둡니다.
+// 저장한 약 조합 삭제
 async function remove(id, fromDrawer = false) {
-  const index = saved.records.findIndex(record => record.id === id)
+  if (deletingIds.value.has(id)) return
+
+  const version = med.sessionVersion
+
+  const index = saved.records.findIndex(
+    record => String(record.id) === String(id),
+  )
+
+  deletingIds.value.add(id)
+
   try {
-    if (!await saved.removeRecord(id)) return
-  } catch {
+    const removed = await saved.removeRecord(id)
+
+    if (!removed || version !== med.sessionVersion) return
+
+    toast.show('저장한 조합을 삭제했어요.')
+
+    await nextTick()
+
+    if (version !== med.sessionVersion) return
+
+    // 삭제한 카드의 다음 버튼 또는 이전 버튼으로 포커스 이동
+    const container = fromDrawer
+      ? drawerList.value
+      : list.value
+
+    const buttons = container?.querySelectorAll(
+      '[data-saved-delete]',
+    )
+
+    const fallback = fromDrawer
+      ? container?.closest('dialog')
+          ?.querySelector('.drawer-heading button')
+      : heading.value
+
+    const target = buttons?.[
+      Math.min(index, buttons.length - 1)
+    ] ?? fallback
+
+    target?.focus()
+  } catch (error) {
+    if (error.response?.status === 401) {
+      toast.show('로그인이 만료됐어요. 다시 로그인해 주세요.')
+      return
+    }
+
+    if (version !== med.sessionVersion) return
+
+    if (error.response?.status === 404) {
+      toast.show('이미 삭제되었거나 찾을 수 없는 조합이에요.')
+      return
+    }
+
     toast.show('삭제하지 못했어요. 다시 시도해 주세요.')
-    return
+  } finally {
+    deletingIds.value.delete(id)
   }
-  toast.show('저장한 조합을 삭제했어요.')
-  await nextTick()
-  const container = fromDrawer ? drawerList.value : list.value
-  const buttons = container?.querySelectorAll('[data-saved-delete]')
-  const fallback = fromDrawer ? container?.closest('dialog')?.querySelector('.drawer-heading button') : heading.value
-  const target = buttons?.[Math.min(index, buttons.length - 1)] ?? fallback
-  target?.focus()
 }
 </script>
 <template>
