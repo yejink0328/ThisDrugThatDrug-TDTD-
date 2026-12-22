@@ -19,23 +19,68 @@ const loadingId = ref(null)
 // 저장한 약 ID를 기존 API에 넘긴 뒤, 조회된 약들을 등록 화면 스토어에 넣습니다.
 async function load(record) {
   if (loadingId.value !== null) return
+
+  const version = med.sessionVersion
+
   loadingId.value = record.id
+
   try {
-    const ids = record.medicines.map(medicine => medicine.id)
-    const medicines = await getDrugsByIds(ids) 
-    if (!medicines.length) {
-      toast.show('불러올 수 있는 약 정보가 없어요.')
+    const ids = record.medicines.map(medicine =>
+      String(medicine.id),
+    )
+
+    if (!ids.length) {
+      toast.show('저장된 약 정보가 없어요.')
       return
     }
-    med.setCurrentMeds(medicines)
-    emit('loaded')
-    await router.push({ name: 'register' })
-    toast.show(
-      medicines.length < ids.length
-        ? '조회 가능한 약 정보만 불러왔어요.'
-        : `‘${record.name}’을(를) 불러왔어요.`,
+
+    const medicines = await getDrugsByIds(ids)
+
+    // 요청 중 로그아웃 또는 회원 변경이 발생한 경우
+    if (version !== med.sessionVersion) return
+
+    // 서버의 반환 순서와 관계없이 저장 당시 순서를 유지합니다.
+    const medicineMap = new Map(
+      medicines.map(medicine => [
+        String(medicine.id),
+        medicine,
+      ]),
     )
+
+    const orderedMedicines = ids.map(id =>
+      medicineMap.get(id),
+    )
+
+    // 일부 약이라도 조회되지 않으면 기존 목록 유지
+    if (orderedMedicines.some(medicine => !medicine)) {
+      toast.show(
+        '일부 약 정보를 찾을 수 없어 조합 전체를 불러오지 못했어요.',
+      )
+      return
+    }
+
+    // 등록 가능한 최대 복용약 개수 확인
+    if (orderedMedicines.length > 15) {
+      toast.show('현재 복용약은 최대 15개까지 등록할 수 있어요.')
+      return
+    }
+
+    // 모든 약품을 확인한 경우에만 기존 복용약을 교체합니다.
+    med.setCurrentMeds(orderedMedicines)
+
+    // 다시 비교할 약은 사용자가 직접 선택합니다.
+    med.clearCandidate()
+
+    emit('loaded')
+
+    await router.push({ name: 'register' })
+
+    if (version !== med.sessionVersion) return
+
+    toast.show(`‘${record.name}’을 불러왔어요.`)
   } catch {
+    if (version !== med.sessionVersion) return
+
     toast.show('약 정보를 불러오지 못했어요. 다시 시도해 주세요.')
   } finally {
     loadingId.value = null
