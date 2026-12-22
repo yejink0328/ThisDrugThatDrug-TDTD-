@@ -50,20 +50,58 @@ const saved = useSavedStore()
 const toast = useToastStore()
 const auth = useAuthStore()
 const saving = ref(false)
+const saveForm = ref(null)
 
 async function save(name) {
   if (!auth.isLoggedIn) {
     toast.show('로그인 후 저장할 수 있어요.')
     return
   }
+
   if (saving.value) return
   if (!result.value?.pairs.length || !med.candidate) return
+
   saving.value = true
+
   try {
     const status = await saved.addRecord(med.currentMeds, name)
-    if (status === 'duplicate') toast.show('같은 이름 또는 구성의 조합이 이미 있어요.')
-    if (status === 'unauthorized') toast.show('로그인 후 저장할 수 있어요.')
-    if (status === 'added') toast.show('현재 복용약을 저장했어요.')
+
+    switch (status) {
+      case 'added':
+        toast.show('현재 복용약을 저장했어요.')
+        saveForm.value?.resetName()
+        break
+
+      case 'alreadySaved':
+        toast.show('이미 저장한 약 조합이에요.')
+        break
+
+      case 'duplicateName':
+        toast.show('이미 사용 중인 조합 이름이에요.')
+        break
+
+      case 'duplicateComposition':
+        toast.show('같은 약으로 구성된 조합이 이미 있어요.')
+        break
+
+      case 'duplicate':
+        toast.show('같은 이름 또는 구성의 조합이 이미 있어요.')
+        break
+
+      case 'unauthorized':
+        toast.show('로그인이 만료됐어요. 다시 로그인해 주세요.')
+        break
+
+      case 'empty':
+        toast.show('저장할 복용약을 먼저 등록해 주세요.')
+        break
+
+      case 'cancelled':
+        break
+
+      default:
+        toast.show('저장 결과를 확인하지 못했어요.')
+    }
   } catch {
     toast.show('저장하지 못했어요. 다시 시도해 주세요.')
   } finally {
@@ -183,6 +221,7 @@ async function save(name) {
 
           <!-- 현재 복용약 저장 -->
           <SaveForm
+            ref="saveForm"
             v-if="auth.isLoggedIn"
             :medicines="med.currentMeds"
             :candidate-name="med.candidate.name"
@@ -234,8 +273,9 @@ async function save(name) {
       />
 
       <p>
-        식약처 DUR 정보를 바탕으로 한 참고용 안내예요. 제형·용량·복용 방법은 구분하지 않아요.
-        실제 복약 판단에 사용하지 말고, 복용 전 의사·약사와 상담해 주세요.
+        이약저약은 등록된 의약품 정보를 바탕으로 병용 주의사항을 안내해요.
+        개인의 건강 상태나 복용량에 따라 주의사항이 달라질 수 있으므로
+        복용 전 의사·약사와 상담해 주세요.
       </p>
     </div>
   </section>

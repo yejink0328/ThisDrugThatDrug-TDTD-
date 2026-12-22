@@ -15,10 +15,16 @@ const submitButton = ref(null)
 
 // 저장 요청을 부모 컴포넌트에 전달
 function submit() {
-  emit('save', name.value)
-  name.value = ''
-  submitButton.value?.focus()
+    emit('save', name.value)
+    submitButton.value?.focus()
 }
+    // 신규 저장에 성공했을 때만 입력값을 초기화합니다.
+  function resetName() {
+    name.value = ''
+  }
+defineExpose({
+  resetName,
+})
 </script>
 
 <template>
@@ -64,14 +70,15 @@ function submit() {
       <label for="saved-name">
         저장 이름
         <span>(선택)</span></label>
-      <input
-        id="saved-name"
-        v-model="name"
-        type="text"
-        maxlength="20"
-        autocomplete="off"
-        placeholder="예: 아침 복용약"
-      />
+        <input
+          id="saved-name"
+          v-model="name"
+          type="text"
+          maxlength="20"
+          autocomplete="off"
+          placeholder="예: 아침 복용약"
+          :readonly="saving"
+        />
     </div>
     <!-- 저장 및 내역 보기 -->
     <div class="save-controls">

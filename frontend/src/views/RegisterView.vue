@@ -10,6 +10,9 @@ import SymptomField from '@/components/register/SymptomField.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 
+// 현재 복용약 최대 등록 개수
+const MAX_CURRENT_MEDS = 15
+
 const router = useRouter()
 const med = useMedStore()
 const toast = useToastStore()
@@ -31,9 +34,17 @@ const hint = computed(() => {
 })
 
 function onSelectCurrent(drug) {
+  if (med.currentMeds.length >= MAX_CURRENT_MEDS) {
+    toast.show(`현재 복용약은 최대 ${MAX_CURRENT_MEDS}개까지 등록할 수 있어요.`)
+    return
+  }
+
   const result = med.addCurrent(drug)
+
   toast.show(
-    result === 'duplicate' ? '이미 등록한 약이에요' : `${drug.name}을 추가했어요`,
+    result === 'duplicate'
+      ? '이미 등록한 약이에요'
+      : `${drug.name}을 추가했어요`,
   )
 }
 
@@ -141,21 +152,23 @@ async function signOut() {
         <div class="panel-heading">
           <span class="step" aria-hidden="true">1</span>
             <h2 id="current-heading">현재 복용 중인 약</h2>
-            <!-- 등록한 약 개수 -->
+            <!-- 현재 등록 개수 / 최대 등록 가능 개수 -->
             <span
-              v-if="med.currentMeds.length > 0"
               class="medicine-count"
+              aria-live="polite"
+              :aria-label="`최대 ${MAX_CURRENT_MEDS}개 중 ${med.currentMeds.length}개 등록`"
             >
-              {{ med.currentMeds.length }}개
+              {{ med.currentMeds.length }}/{{ MAX_CURRENT_MEDS }}
             </span>
         </div>
         <!-- 카드 설명 -->
         <p class="panel-description">
-          복용 중인 약을 하나 이상 추가해 주세요.
+          복용 중인 약을 최대 {{ MAX_CURRENT_MEDS }}개까지 추가해 주세요.
         </p>
 
         <!-- 현재 복용약 검색 -->
         <MedSearch
+         :key="`current-${med.sessionVersion}`"
           ref="currentSearch"
           name="current"
           label="현재 복용약 이름"
@@ -194,6 +207,7 @@ async function signOut() {
 
         <!-- 비교할 약 검색 -->
         <MedSearch
+          :key="`candidate-${med.sessionVersion}`"
           ref="candidateSearch"
           name="candidate"
           label="비교할 약 이름"
@@ -267,7 +281,8 @@ async function signOut() {
         />
 
         <p>
-          식약처 DUR 정보를 바탕으로 한 참고용 안내예요. 제형·용량·복용 방법은 구분하지 않아요. 실제 복용 여부는 의사·약사와 상담해 주세요.
+          제공되는 정보는 등록된 의약품과 조회 가능한 성분을 기준으로 해요.
+          실제 복용 여부는 의사·약사와 상담해 주세요.
         </p>
 
       </div>

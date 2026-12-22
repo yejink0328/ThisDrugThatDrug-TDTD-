@@ -20,35 +20,172 @@ function labelFor(finding) {
   return findingNames[finding.type] ?? '주의사항'
 }
 
-// 판정은 서버에서 받습니다. 이름만 일치하는 경우 성분 중복으로 단정하지 않습니다.
 function describe(finding) {
-  const { type, newIngredient, withIngredient, groupName, message, reason, level } = finding
+  const {
+    type,
+    newIngredient,
+    withIngredient,
+    groupName,
+    message,
+    reason,
+    level,
+    matchBy,
+    ingredients,
+  } = finding
+
   const label = labelFor(finding)
-  if (type === 'OUT_OF_SCOPE' || type === 'UNKNOWN_DRUG') {
-    return [{ label, text: message, tone: 'scope', level }]
-  }
   const rows = []
-  if (type === 'CONTRAINDICATION' && newIngredient && withIngredient) {
-    rows.push({ label, text: withIngredient + ' ＋ ' + newIngredient, tone: 'ingredient' })
-  } else if (type === 'INGREDIENT_DUPLICATE' && newIngredient) {
-    rows.push({ label, text: newIngredient, tone: 'ingredient' })
-  } else if (type === 'EFFICACY_DUPLICATE' && groupName) {
-    rows.push({ label, text: groupName, tone: 'ingredient' })
+
+  // 조회 범위를 벗어난 성분
+  if (type === 'OUT_OF_SCOPE') {
+    const names = ingredients?.join(', ')
+
+    if (names) {
+      rows.push({
+        label: '미확인 성분',
+        text: names,
+        tone: 'ingredient',
+      })
+    }
+
+    rows.push({
+      label: '조회 범위',
+      text: '현재 제공되는 정보만으로는 해당 성분의 병용 주의사항을 확인할 수 없어요.',
+      tone: 'scope',
+      level,
+    })
+
+    rows.push({
+      label: '확인 방법',
+      text: '약 봉투나 제품에 표시된 성분명과 현재 복용 중인 약을 의사·약사에게 알려 주세요.',
+      tone: 'scope',
+      level,
+    })
+
+    return rows
   }
-  rows.push({
-    label: reason?.trim() ? '금기 사유' : '주의사항',
-    text: reason?.trim() || message, tone: 'alert', level,
-  })
-  return rows
+
+  // 의약품 정보 부족
+  if (type === 'UNKNOWN_DRUG') {
+    return [
+      {
+        label: '약 정보 미확인',
+        text: '선택한 약의 정보를 찾지 못해 병용 주의사항을 비교하지 못했어요.',
+        tone: 'scope',
+        level,
+      },
+      {
+        label: '확인 방법',
+        text: '약 봉투에 적힌 정확한 제품명을 확인하고 다시 검색해 주세요.',
+        tone: 'scope',
+        level,
+      },
+    ]
+  }
+
+  // 병용금기
+  if (type === 'CONTRAINDICATION') {
+    if (newIngredient && withIngredient) {
+      rows.push({
+        label,
+        text: `${withIngredient} ＋ ${newIngredient}`,
+        tone: 'ingredient',
+      })
+    }
+
+    rows.push({
+      label: reason?.trim() ? '금기 사유' : '주의사항',
+      text: reason?.trim() || message,
+      tone: 'alert',
+      level,
+    })
+
+    return rows
+  }
+
+  // 성분 중복 및 성분명 일치
+  if (type === 'INGREDIENT_DUPLICATE') {
+    if (newIngredient) {
+      rows.push({
+        label,
+        text: newIngredient,
+        tone: 'ingredient',
+      })
+    }
+
+    rows.push({
+      label: '주의사항',
+      text: matchBy === 'NAME'
+        ? '두 약의 성분 이름이 같지만 성분 코드로 동일한 성분인지 확인하지 못했어요. 정확한 성분 확인이 필요해요.'
+        : message,
+      tone: 'alert',
+      level,
+    })
+
+    return rows
+  }
+
+  // 효능군 중복
+  if (type === 'EFFICACY_DUPLICATE') {
+    if (groupName) {
+      rows.push({
+        label,
+        text: groupName,
+        tone: 'ingredient',
+      })
+    }
+
+    rows.push({
+      label: '주의사항',
+      text: message,
+      tone: 'alert',
+      level,
+    })
+
+    return rows
+  }
+
+  // 그 외 서버에서 전달된 주의사항
+  return [
+    {
+      label,
+      text: message,
+      tone: 'alert',
+      level,
+    },
+  ]
 }
 
 const details = computed(() => {
   const { findings, level, message } = props.pair
-  if (findings?.length) return findings.flatMap(describe)
-  if (level === 'ok') {
-    return [{ label: '조회 범위', text: '조회된 주의사항이 없어도 복용 안전성이 보장되지는 않아요.', tone: 'scope' }]
+
+  if (findings?.length) {
+    return findings.flatMap(describe)
   }
-  return [{ label: '주의사항', text: message, tone: 'alert' }]
+
+  if (level === 'ok') {
+    return [
+      {
+        label: '조회 결과',
+        text: '현재 확인한 정보에서는 두 약 사이의 병용금기, 성분 중복 또는 효능군 중복이 조회되지 않았어요.',
+        tone: 'scope',
+      },
+      {
+        label: '조회 범위',
+        text: '모든 약물 상호작용과 개인별 건강 상태를 확인한 결과는 아니에요.',
+        tone: 'scope',
+      },
+    ]
+  }
+
+  return [
+    {
+      label: '주의사항',
+      text: message || '제공된 정보만으로는 주의사항을 확인하기 어려워요.',
+      tone: 'alert',
+      level,
+    },
+  ]
 })
 
 const drugs = computed(() => [

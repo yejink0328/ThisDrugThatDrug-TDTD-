@@ -6,15 +6,12 @@ const props = defineProps({
   level: {
     type: String,
     required: true, // 'dg' | 'wn' | 'ca' | 'ok'
-    validator: value => value in LEVELS,
+    validator: value => Object.hasOwn(LEVELS, value),
   },
 })
 
 // 조회 정보가 없는 상태를 안전하다고 표현하지 않도록 처리
-const label = computed(() => {
-  if(props.level === 'ok') return '주의 정보 없음'
-  return LEVELS[props.level]?.label ?? '확인 필요'
-  })
+const label = computed(() => LEVELS[props.level]?.label ?? '확인 필요')
 </script>
 
 <template>
