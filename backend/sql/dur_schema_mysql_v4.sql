@@ -4,7 +4,7 @@
 -- 이 파일 하나로 dur_service DB의 모든 테이블을 만든다.
 --   약·규칙(6): drug, ingredient, ingredient_alias, drug_ingredient,
 --               ingredient_efficacy_group, contraindication
---   회원·저장(4): app_member, saved_combination, saved_combination_medicine,
+--   회원·저장(5): member_withdrawal, app_member, saved_combination, saved_combination_medicine,
 --               remember_login
 --
 -- * 샘플(TEST) 데이터는 없다. 약·규칙 데이터는 시드 파일(sql/seed/dur_seed.sql)이나
@@ -199,5 +199,14 @@ CREATE TABLE IF NOT EXISTS remember_login (
   PRIMARY KEY (token_hash),
   INDEX ix_remember_login_member (member_id),
   CONSTRAINT fk_remember_login_member FOREIGN KEY (member_id)
+    REFERENCES app_member (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS member_withdrawal (
+  member_id BIGINT NOT NULL PRIMARY KEY,
+  unlinked BOOLEAN NOT NULL DEFAULT FALSE,
+  retry_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX ix_withdrawal_retry (retry_at),
+  CONSTRAINT fk_withdrawal_member FOREIGN KEY (member_id)
     REFERENCES app_member (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

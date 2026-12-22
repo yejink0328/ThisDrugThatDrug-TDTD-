@@ -27,6 +27,7 @@
         SELECT id, kakao_id, display_name
         FROM app_member
         WHERE kakao_id = #{kakaoId}
+        AND NOT EXISTS (SELECT 1 FROM member_withdrawal WHERE member_id = app_member.id)
     </select>
 
     <select id="findById"
@@ -34,13 +35,19 @@
         SELECT id, kakao_id, display_name
         FROM app_member
         WHERE id = #{id}
+        AND NOT EXISTS (SELECT 1 FROM member_withdrawal WHERE member_id = app_member.id)
     </select>
 
     <select id="findByIdForUpdate" resultMap="memberResult">
         SELECT id, kakao_id, display_name
         FROM app_member
         WHERE id = #{id}
+        AND NOT EXISTS (SELECT 1 FROM member_withdrawal WHERE member_id = app_member.id)
         FOR UPDATE
+    </select>
+
+    <select id="lockForWithdrawal" resultMap="memberResult">
+        SELECT id, kakao_id, display_name FROM app_member WHERE id = #{id} FOR UPDATE
     </select>
 
     <update id="updateDisplayName">

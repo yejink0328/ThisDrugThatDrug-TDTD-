@@ -4,6 +4,7 @@ import com.tdtd.backend.client.KakaoAuthClient;
 import com.tdtd.backend.domain.Member;
 import com.tdtd.backend.mapper.MemberMapper;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,7 +15,7 @@ import static org.mockito.Mockito.*;
 class MemberProfileServiceTest {
     private final KakaoAuthClient kakao = mock(KakaoAuthClient.class);
     private final MemberMapper mapper = mock(MemberMapper.class);
-    private final AuthService service = new AuthService(kakao, mapper);
+    private final AuthService service = new AuthService(kakao, mapper, mock(PlatformTransactionManager.class));
 
     @Test
     void savesTrimmedDisplayNameForSignedInMember() {
@@ -41,32 +42,50 @@ class MemberProfileServiceTest {
 
     @Test
     void unlinksKakaoBeforeDeletingTheMember() {
-        when(mapper.findByIdForUpdate(7L)).thenReturn(new Member(7L, 111L, "Jelly"));
+        when(mapper.lockForWithdrawal(7L)).thenReturn(new Member(7L, 111L, "Jelly"));
         when(kakao.hasAdminKey()).thenReturn(true);
         when(mapper.deleteById(7L)).thenReturn(1);
-        service.withdraw(7L);
+        when(mapper.withdrawalState(7L)).thenReturn(null, false, true);
+        assertTrue(service.withdraw(7L));
         var order = inOrder(mapper, kakao);
-        order.verify(mapper).findByIdForUpdate(7L);
+        order.verify(mapper).lockForWithdrawal(7L);
+        order.verify(mapper).enqueueWithdrawal(7L);
         order.verify(kakao).unlink(111L);
+        order.verify(mapper).markUnlinked(7L);
         order.verify(mapper).deleteById(7L);
     }
 
     @Test
     void doesNotDeleteTheMemberIfKakaoFails() {
-        when(mapper.findByIdForUpdate(7L)).thenReturn(new Member(7L, 111L, "Jelly"));
+        when(mapper.lockForWithdrawal(7L)).thenReturn(new Member(7L, 111L, "Jelly"));
         when(kakao.hasAdminKey()).thenReturn(true);
         doThrow(new RestClientException("simulated failure")).when(kakao).unlink(111L);
-        var error = assertThrows(ResponseStatusException.class, () -> service.withdraw(7L));
-        assertEquals(HttpStatus.BAD_GATEWAY, error.getStatusCode());
+        when(mapper.withdrawalState(7L)).thenReturn(null, false);
+        assertFalse(service.withdraw(7L));
+        verify(mapper).deferWithdrawal(7L);
         verify(mapper, never()).deleteById(anyLong());
     }
 
     @Test
     void doesNotDeleteTheMemberWhenAdminKeyIsMissing() {
-        when(mapper.findByIdForUpdate(7L)).thenReturn(new Member(7L, 111L, null));
+        when(mapper.withdrawalState(7L)).thenReturn(null);
+        when(mapper.lockForWithdrawal(7L)).thenReturn(new Member(7L, 111L, null));
         var error = assertThrows(ResponseStatusException.class, () -> service.withdraw(7L));
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.getStatusCode());
         verify(kakao, never()).unlink(anyLong());
         verify(mapper, never()).deleteById(anyLong());
+    }
+
+    @Test
+    void retriesDeletionWithoutRepeatingUnlink() {
+        when(mapper.lockForWithdrawal(7L)).thenReturn(new Member(7L, 111L, null));
+        when(kakao.hasAdminKey()).thenReturn(true);
+        when(mapper.withdrawalState(7L)).thenReturn(null, false, true);
+        when(mapper.deleteById(7L)).thenReturn(0, 1);
+        assertFalse(service.withdraw(7L));
+        when(mapper.dueWithdrawals()).thenReturn(java.util.List.of(7L));
+        service.retryWithdrawals();
+        verify(kakao, times(1)).unlink(111L);
+        verify(mapper, times(2)).deleteById(7L);
     }
 }

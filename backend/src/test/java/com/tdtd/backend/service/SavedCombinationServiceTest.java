@@ -30,6 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 // 각자 dur_service_test와 필요한 테이블을 준비하고,
 // application-local.properties의 DB 계정에 접근 권한을 설정합니다.
 @SpringBootTest(properties = {
+        "spring.sql.init.mode=always",
+        "spring.sql.init.schema-locations=file:sql/member_withdrawal.sql",
         "spring.datasource.url=jdbc:mysql://localhost:3306/dur_service_test"
 })
 class SavedCombinationServiceTest {
@@ -76,6 +78,17 @@ class SavedCombinationServiceTest {
         drugs.upsert(drugB, "가상약 B");
 
         // missingDrug는 일부러 DB에 저장하지 않음
+    }
+
+    @Test
+    void pendingWithdrawalBlocksAccess() {
+        members.enqueueWithdrawal(memberId);
+        assertThat(members.findById(memberId)).isNull();
+        assertThat(members.findByIdForUpdate(memberId)).isNull();
+        assertThat(members.lockForWithdrawal(memberId)).isNotNull();
+        assertThat(members.withdrawalState(memberId)).isFalse();
+        members.markUnlinked(memberId);
+        assertThat(members.withdrawalState(memberId)).isTrue();
     }
 
     @AfterEach
