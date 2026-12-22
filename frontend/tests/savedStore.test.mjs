@@ -90,3 +90,74 @@ test('세션 만료 시 목록과 로그인 상태를 비운다', async () => {
   assert.equal(savedTest.auth.member, null)
   assert.deepEqual(store.records, [])
 })
+test('신규 조합 저장 시 added를 반환한다', async () => {
+  const store = useSavedStore()
+
+  savedTest.auth.member = { memberId: 1 }
+  await settle()
+
+  savedTest.save = async () => ({
+    id: '1',
+    alreadySaved: false,
+  })
+
+  const result = await store.addRecord([{ id: 'drug' }], '아침약')
+
+  assert.equal(result, 'added')
+})
+
+test('기존 조합 재저장 시 alreadySaved를 반환한다', async () => {
+  const store = useSavedStore()
+
+  savedTest.auth.member = { memberId: 1 }
+  await settle()
+
+  savedTest.save = async () => ({
+    id: '1',
+    alreadySaved: true,
+  })
+
+  const result = await store.addRecord([{ id: 'drug' }], '아침약')
+
+  assert.equal(result, 'alreadySaved')
+})
+
+test('저장 이름 중복을 구분한다', async () => {
+  const store = useSavedStore()
+
+  savedTest.auth.member = { memberId: 1 }
+  await settle()
+
+  savedTest.save = async () => {
+    throw {
+      response: {
+        status: 409,
+        data: { code: 'NAME' },
+      },
+    }
+  }
+
+  const result = await store.addRecord([{ id: 'drug' }], '아침약')
+
+  assert.equal(result, 'duplicateName')
+})
+
+test('약 구성 중복을 구분한다', async () => {
+  const store = useSavedStore()
+
+  savedTest.auth.member = { memberId: 1 }
+  await settle()
+
+  savedTest.save = async () => {
+    throw {
+      response: {
+        status: 409,
+        data: { code: 'COMPOSITION' },
+      },
+    }
+  }
+
+  const result = await store.addRecord([{ id: 'drug' }], '저녁약')
+
+  assert.equal(result, 'duplicateComposition')
+})
