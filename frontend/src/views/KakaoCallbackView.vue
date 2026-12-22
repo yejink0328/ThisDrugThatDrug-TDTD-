@@ -36,8 +36,91 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section>
-    <h1 class="page-title" tabindex="-1">로그인 확인 중</h1>
-    <p role="status">잠시만 기다려 주세요.</p>
+  <section
+    class="callback-page"
+    aria-labelledby="callback-title"
+  >
+    <div class="panel callback-card">
+      <span
+        class="loading-spinner"
+        aria-hidden="true"
+      ></span>
+
+      <h1 id="callback-title" tabindex="-1">
+        로그인 확인 중
+      </h1>
+
+      <p role="status">
+        잠시만 기다려 주세요.
+      </p>
+    </div>
   </section>
 </template>
+
+<style scoped>
+.callback-page {
+  display: grid;
+  place-items: center;
+
+  min-height: 65dvh;
+}
+
+.callback-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  max-width: 440px;
+
+  padding: 60px 24px;
+
+  border-radius: var(--radius-hero);
+
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+
+  border: 5px solid var(--p100);
+  border-top-color: var(--p500);
+  border-radius: 50%;
+
+  animation: spin .8s linear infinite;
+}
+
+.callback-card h1 {
+  margin: 24px 0 10px;
+
+  color: var(--ink);
+
+  font-size: 24px;
+  font-weight: var(--weight-bold);
+}
+
+.callback-card p {
+  margin: 0;
+
+  color: var(--secondary);
+
+  font-size: 16px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 767px) {
+  .callback-card {
+    padding: 48px 20px;
+  }
+
+  .callback-card h1 {
+    font-size: 21px;
+  }
+}
+</style>

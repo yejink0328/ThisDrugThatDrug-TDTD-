@@ -10,7 +10,11 @@ const props = defineProps({
   },
 })
 
-const label = computed(() => LEVELS[props.level].label)
+// 조회 정보가 없는 상태를 안전하다고 표현하지 않도록 처리
+const label = computed(() => {
+  if(props.level === 'ok') return '주의 정보 없음'
+  return LEVELS[props.level]?.label ?? '확인 필요'
+  })
 </script>
 
 <template>
@@ -19,14 +23,30 @@ const label = computed(() => LEVELS[props.level].label)
 
 <style scoped>
 .tag {
-  padding: 4px 12px;
-  background: var(--level);
-  color: var(--white);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: var(--light, var(--p50));
+  color: var(--text, var(--p700));
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  letter-spacing: var(--spacing-caption);
+  white-space: nowrap;
 }
-.tag.wn {
-  color: var(--ink);
+@media (max-width: 767px) {
+  .tag {
+    min-height: 28px;
+
+    padding: 4px 9px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+  }
 }
 </style>
