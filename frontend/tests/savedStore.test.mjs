@@ -161,3 +161,109 @@ test('약 구성 중복을 구분한다', async () => {
 
   assert.equal(result, 'duplicateComposition')
 })
+test('삭제에 성공하면 해당 저장 조합만 제거한다', async () => {
+  const store = useSavedStore()
+
+  savedTest.list = async () => [
+    { id: '1' },
+    { id: '2' },
+  ]
+
+  savedTest.auth.member = { memberId: 1 }
+  await settle()
+
+  savedTest.remove = async id => {
+    assert.equal(id, '1')
+  }
+
+  savedTest.list = async () => [
+    { id: '2' },
+  ]
+
+  const result = await store.removeRecord('1')
+
+  assert.equal(result, true)
+  assert.equal(store.records.length, 1)
+  assert.equal(store.records[0].id, '2')
+})
+
+test('삭제에 실패하면 기존 저장 목록을 유지한다', async () => {
+  const store = useSavedStore()
+
+  savedTest.list = async () => [
+    { id: '1' },
+    { id: '2' },
+  ]
+
+  savedTest.auth.member = { memberId: 1 }
+  await settle()
+
+  savedTest.remove = async () => {
+    throw {
+      response: { status: 500 },
+    }
+  }
+
+  await assert.rejects(
+    () => store.removeRecord('1'),
+  )
+
+  assert.equal(store.records.length, 2)
+  assert.equal(store.records[0].id, '1')
+})
+
+test('삭제 성공 후 목록 조회가 실패해도 삭제한 카드는 복원되지 않는다', async () => {
+  const store = useSavedStore()
+
+  savedTest.list = async () => [
+    { id: '1' },
+    { id: '2' },
+  ]
+
+  savedTest.auth.member = { memberId: 1 }
+  await settle()
+
+  savedTest.remove = async () => {}
+
+  savedTest.list = async () => {
+    throw {
+      response: { status: 500 },
+    }
+  }
+
+  const result = await store.removeRecord('1')
+
+  assert.equal(result, true)
+  assert.equal(store.failed, true)
+  assert.equal(store.records.length, 1)
+  assert.equal(store.records[0].id, '2')
+})
+
+test('삭제 요청 중 계정이 변경되면 새 회원의 기록을 유지한다', async () => {
+  const pending = deferred()
+  const store = useSavedStore()
+
+  savedTest.list = async () => [
+    { id: 'A-record' },
+  ]
+
+  savedTest.auth.member = { memberId: 1 }
+  await settle()
+
+  savedTest.remove = () => pending.promise
+
+  const deleting = store.removeRecord('A-record')
+
+  savedTest.list = async () => [
+    { id: 'B-record' },
+  ]
+
+  savedTest.auth.member = { memberId: 2 }
+  await settle()
+
+  pending.resolve()
+
+  assert.equal(await deleting, false)
+  assert.equal(store.records.length, 1)
+  assert.equal(store.records[0].id, 'B-record')
+})

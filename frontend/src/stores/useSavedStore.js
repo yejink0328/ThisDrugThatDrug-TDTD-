@@ -144,6 +144,14 @@ export const useSavedStore = defineStore('saved-medicines', () => {
 
       if (version !== generation) return false
 
+      // 삭제 이전에 시작한 목록 조회 응답 무효화
+      listRequest++
+      // 전체 목록과 사이드바에서 삭제된 조합 제거
+      records.value = records.value.filter(
+        record => String(record.id) !== String(id),
+      )
+
+      loading.value = false
       await fetchRecords()
 
       return version === generation
