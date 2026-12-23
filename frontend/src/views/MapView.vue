@@ -6,7 +6,9 @@ const key = import.meta.env.VITE_KAKAO_MAP_JS_KEY?.trim()
 const canvas = ref(null)
 const list = ref(null)
 const query = ref('')
-const area = ref('서울시청')
+const area = ref('')
+const locating = ref(false)
+const accuracy = ref(null)
 const category = ref('PM9')
 const results = ref([])
 const selected = ref(null)
@@ -33,10 +35,12 @@ function select(index, fromMap = false) {
   else canvas.value.scrollIntoView({ block: 'nearest' })
 }
 
-async function search(point = center, label = area.value) {
+async function search(point = center, label = area.value, precision = accuracy.value) {
   const id = ++version
+  locating.value = false
   center = point
   area.value = label
+  accuracy.value = precision
   error.value = ''
   busy.value = true
   selected.value = null
@@ -44,6 +48,7 @@ async function search(point = center, label = area.value) {
   clearMarkers()
   map.setCenter(point)
   pin.setPosition(point)
+  pin.setMap(map)
   try {
     const items = await nearby(maps, places, category.value, point)
     if (id !== version) return
@@ -62,6 +67,7 @@ async function search(point = center, label = area.value) {
     })
     if (items.length) map.setBounds(bounds, 40, 40, 40, 40)
     else map.setLevel(5)
+    map.setCenter(point)
     results.value = items
   } catch {
     if (id === version) error.value = '주변 정보를 가져오지 못했어요. 잠시 후 다시 시도해 주세요.'
@@ -71,34 +77,44 @@ async function search(point = center, label = area.value) {
 }
 
 function searchHere() {
-  search(map.getCenter(), '지도 중심')
+  search(map.getCenter(), '지도 중심', null)
 }
 
-function locate(automatic = false) {
+function locate() {
+  const id = ++version
+  area.value = ''
+  accuracy.value = null
+  selected.value = null
+  results.value = []
+  clearMarkers()
+  pin.setMap(null)
   if (!navigator.geolocation) {
+    busy.value = false
     error.value = '위치를 사용할 수 없어요. 지역명이나 역 이름을 검색해 주세요.'
     return
   }
-  const id = ++version
+  locating.value = true
   busy.value = true
   error.value = ''
   navigator.geolocation.getCurrentPosition(({ coords }) => {
-    if (id === version) search(new maps.LatLng(coords.latitude, coords.longitude), '내 위치')
-  }, () => {
     if (id !== version) return
-    if (automatic) {
-      search()
-      return
-    }
+    query.value = ''
+    search(new maps.LatLng(coords.latitude, coords.longitude), '내 위치', Math.ceil(coords.accuracy))
+  }, failure => {
+    if (id !== version) return
+    locating.value = false
     busy.value = false
-    error.value = '위치를 확인하지 못했어요. 위치 권한을 허용하거나 지역명을 검색해 주세요.'
-  }, { timeout: 10000, maximumAge: 60000 })
+    error.value = failure.code === 1
+      ? '위치 권한이 꺼져 있어요. 브라우저에서 위치를 허용하거나 지역명을 검색해 주세요.'
+      : '현재 위치를 확인하지 못했어요. 내 위치를 다시 누르거나 지역명을 검색해 주세요.'
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
 }
 
 function findArea() {
   const term = query.value.trim()
   if (!term) return
   const id = ++version
+  locating.value = false
   busy.value = true
   error.value = ''
   places.keywordSearch(term, (items, status) => {
@@ -111,7 +127,7 @@ function findArea() {
       return
     }
     const first = items[0]
-    search(new maps.LatLng(Number(first.y), Number(first.x)), first.place_name)
+    search(new maps.LatLng(Number(first.y), Number(first.x)), first.place_name, null)
   })
 }
 
@@ -129,15 +145,12 @@ async function init() {
     center = new maps.LatLng(37.5663, 126.9779)
     map = new maps.Map(canvas.value, { center, level: 5 })
     places = new maps.services.Places()
-    pin = new maps.CustomOverlay({ map, position: center, content: '<span class="origin-pin" title="검색 기준점"></span>' })
+    pin = new maps.CustomOverlay({ position: center, content: '<span class="origin-pin" title="검색 기준점"></span>', zIndex: 2 })
     map.addControl(new maps.ZoomControl(), maps.ControlPosition.RIGHT)
     observer = new ResizeObserver(() => map.relayout())
     observer.observe(canvas.value)
-    const permission = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null)
-    if (id !== version) return
     ready.value = true
-    if (permission?.state === 'granted' && navigator.geolocation) locate(true)
-    else search()
+    locate()
   } catch {
     if (id !== version) return
     busy.value = false
@@ -161,24 +174,27 @@ onBeforeUnmount(() => {
     <form v-if="ready" @submit.prevent="findArea">
       <input v-model="query" type="search" aria-label="지역 또는 장소" placeholder="지역, 역, 건물 이름" maxlength="80" />
       <button class="button primary" :disabled="!query.trim()">검색</button>
-      <button type="button" class="button" @click="locate()">내 위치</button>
+      <button type="button" class="button" :disabled="locating" @click="locate">내 위치</button>
     </form>
     <div class="layout" :class="{ unavailable: !ready }">
       <div class="surface">
-        <div ref="canvas" class="canvas" aria-label="주변 장소 지도"></div>
-        <button v-if="ready" class="button redo" @click="searchHere">이 위치에서 재검색</button>
+        <div ref="canvas" class="canvas" :style="{ visibility: area ? 'visible' : 'hidden' }" aria-label="주변 장소 지도"></div>
+        <button v-if="ready && area" class="button redo" @click="searchHere">이 위치에서 재검색</button>
         <div v-else class="fallback" role="status">
-          <strong>{{ busy ? '지도를 불러오고 있어요…' : error }}</strong>
-          <button v-if="key && !busy" class="button" @click="init">다시 시도</button>
+          <strong>{{ locating ? '현재 위치를 확인하고 있어요…' : busy ? '지도를 불러오고 있어요…' : error }}</strong>
+          <button v-if="key && !busy" class="button" @click="ready ? locate() : init()">다시 시도</button>
         </div>
       </div>
       <div v-if="ready" class="panel">
         <div class="filters">
           <button v-for="(name, code) in categories" :key="code" class="button"
-            :aria-pressed="category === code" @click="category = code; search()">{{ name }}</button>
+            :aria-pressed="category === code" @click="category = code; if (area) search()">{{ name }}</button>
         </div>
-        <p class="scope">{{ area }} 기준 · 반경 2km · 가까운 순 최대 15곳</p>
-        <p role="status">
+        <p v-if="area" class="scope">{{ area }} 기준 · 반경 2km · 가까운 순 최대 15곳</p>
+        <p v-if="accuracy != null" class="scope">
+          기기 위치 오차 약 {{ accuracy }}m · 위치가 다르면 역이나 건물 이름으로 검색해 주세요.
+        </p>
+        <p v-if="area" role="status">
           {{ error || (busy ? '찾고 있어요…' : results.length ? '' : '주변에 검색 결과가 없어요. 지도 위치를 옮겨 다시 검색해 주세요.') }}
         </p>
         <ol ref="list">
