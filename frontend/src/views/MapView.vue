@@ -194,9 +194,16 @@ onBeforeUnmount(() => {
         </p>
         <ol ref="list">
           <li v-for="(item, index) in results" :key="item.id" :class="{ active: selected === index }">
-            <button class="place" @click="select(index)">
-              <b>{{ index + 1 }}</b><strong>{{ item.place_name }}</strong><small>{{ item.distance }}m</small>
-            </button>
+            <div class="place">
+              <button type="button" class="pin-number" :aria-label="item.place_name + ' 지도에서 보기'"
+                title="지도에서 보기" @click="select(index)">{{ index + 1 }}</button>
+              <a class="place-name" :href="'https://place.map.kakao.com/' + item.id"
+                target="_blank" rel="noopener noreferrer">
+                {{ item.place_name }} <span aria-hidden="true">↗</span>
+                <span class="sr-only">카카오맵 상세정보 새 탭에서 열기</span>
+              </a>
+              <small>{{ item.distance }}m</small>
+            </div>
             <p>{{ item.road_address_name || item.address_name }}</p>
             <a v-if="item.phone" :href="'tel:' + item.phone">{{ item.phone }}</a>
           </li>
@@ -250,7 +257,11 @@ li.active { background: var(--mint-light); border-radius: 14px; }
   color: var(--ink); font-size: 17px; overflow-wrap: anywhere;
 }
 .place small { margin-left: auto; color: var(--mint-text); white-space: nowrap; }
-.place b, .canvas :deep(.place-pin) {
+.place-name { padding: 7px 0; font-size: inherit; color: var(--ink); line-height: 1.4; }
+.place-name:hover, .place-name:focus-visible { color: var(--p600); text-decoration: underline; }
+.place-name span[aria-hidden] { color: var(--p600); font-size: 15px; }
+.pin-number { padding: 0; border: 0; }
+.pin-number, .canvas :deep(.place-pin) {
   display: grid; place-items: center; flex: none; width: 30px; height: 30px;
   font: bold 14px sans-serif; border-radius: 50%; background: var(--p600); color: white;
 }
@@ -260,7 +271,7 @@ li.active { background: var(--mint-light); border-radius: 14px; }
 .canvas :deep(.origin-pin) {
   display: block; width: 18px; height: 18px; background: var(--mint); border-radius: 50%;
 }
-.canvas :deep(.chosen), .active b { background: var(--mint-text); }
+.canvas :deep(.chosen), .active .pin-number { background: var(--mint-text); }
 .canvas :deep(.chosen) { transform: scale(1.25); }
 li p { font-size: 14px; margin: 6px 0; }
 a { display: inline-block; color: var(--p600); font-size: 14px; font-weight: 700; padding: 6px; }
