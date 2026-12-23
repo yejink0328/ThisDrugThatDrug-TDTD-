@@ -96,4 +96,17 @@ class JudgmentServiceTest {
         assertThatThrownBy(() -> service.check("없는새약", List.of("TEST-E1")))
             .isInstanceOf(UnknownDrugException.class);
     }
+
+    @Test
+    void 성분_정보가_없는_약은_해당없음이_아니라_확인필요로_알린다() {
+        drugs.upsert("TEST-EMPTY", "가상성분없는약");
+
+        var asExisting = service.check("TEST-E1", List.of("TEST-EMPTY"));
+        assertThat(asExisting.highestLevel()).isEqualTo("ca");
+        assertThat(asExisting.pairs().get(0).findings()).extracting("type").containsExactly("OUT_OF_SCOPE");
+
+        var asNew = service.check("TEST-EMPTY", List.of("TEST-E1"));
+        assertThat(asNew.highestLevel()).isEqualTo("ca");
+        assertThat(asNew.pairs().get(0).findings().get(0).message()).contains("성분 정보가 제공되지 않는");
+    }
 }

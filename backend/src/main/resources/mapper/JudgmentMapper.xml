@@ -63,6 +63,13 @@
     ORDER BY item_seq, id
   </select>
 
+  <select id="findWithoutIngredients" resultType="string">
+    SELECT d.item_seq FROM drug d
+    WHERE d.item_seq IN
+      <foreach collection="itemSeqs" item="id" open="(" separator="," close=")">#{id}</foreach>
+      AND NOT EXISTS (SELECT 1 FROM drug_ingredient di WHERE di.item_seq = d.item_seq)
+  </select>
+
   <select id="findKnownIds" resultType="string">
     SELECT item_seq FROM drug
     WHERE item_seq IN

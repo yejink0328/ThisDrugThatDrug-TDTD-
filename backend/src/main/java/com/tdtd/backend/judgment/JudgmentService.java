@@ -49,6 +49,7 @@ public class JudgmentService {
 
         Map<String, List<Finding>> found = new HashMap<>();
         Map<String, List<String>> unmapped = new HashMap<>();
+        Set<String> noIngredients = new HashSet<>();          // 성분 정보가 없는 약 (예: 일부 마약류는 API가 성분을 주지 않음)
         if (!knownExisting.isEmpty()) {                       // 빈 목록으로 IN () 을 만들지 않는다
             for (ContraHit h : mapper.findContraindications(newId, knownExisting)) {
                 found.computeIfAbsent(h.existingItemSeq(), k -> new ArrayList<>()).add(contra(h));
@@ -65,6 +66,7 @@ public class JudgmentService {
             for (UnmappedIngredient u : mapper.findUnmapped(ids)) {
                 unmapped.computeIfAbsent(u.itemSeq(), k -> new ArrayList<>()).add(u.ingredientName());
             }
+            noIngredients.addAll(mapper.findWithoutIngredients(ids));
         }
         List<String> newUnmapped = unmapped.getOrDefault(newId, List.of());
 
@@ -79,6 +81,10 @@ public class JudgmentService {
             names.addAll(unmapped.getOrDefault(id, List.of()));
             if (!names.isEmpty()) {
                 findings.add(outOfScope(new ArrayList<>(names), !findings.isEmpty()));
+            }
+            // 성분을 모르면 '해당 없음'으로 보이면 안 된다: 확인하지 못했다고 알린다
+            if (noIngredients.contains(newId) || noIngredients.contains(id)) {
+                findings.add(noIngredientInfo());
             }
             pairs.add(toPair(id, findings));
         }
@@ -126,6 +132,12 @@ public class JudgmentService {
             : "확인한 성분에서는 DUR 정보에 해당되는 내용이 없었어요. 다만 일부 성분(" + joined
               + ")은 DUR 정보에서 찾지 못해 확인하지 못했어요.";
         return new Finding("OUT_OF_SCOPE", Level.INFO.code(), msg, null, null, null, null, null, names);
+    }
+
+    private static Finding noIngredientInfo() {
+        String msg = "성분 정보가 제공되지 않는 약이 있어 함께 먹을 때 주의사항을 확인하지 못했어요. "
+            + "주의사항이 없다는 뜻이 아니니 의사·약사와 상담해 주세요.";
+        return new Finding("OUT_OF_SCOPE", Level.INFO.code(), msg, null, null, null, null, null, null);
     }
 
     private static PairResult unknownPair(String id) {
