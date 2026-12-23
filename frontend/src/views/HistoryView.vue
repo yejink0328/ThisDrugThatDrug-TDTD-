@@ -394,7 +394,8 @@ async function remove(id, fromDrawer = false) {
 
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  align-items: stretch;
+  /* 카드 높이를 억지로 맞추지 않아 빈 공간이 생기지 않게 */
+  align-items: start;
 
   gap: 22px;
 
