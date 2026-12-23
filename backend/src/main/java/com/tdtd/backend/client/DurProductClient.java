@@ -29,6 +29,11 @@ public class DurProductClient {
             .toList();
     }
 
+    /** 조건 없이 전체 목록의 한 페이지(전체 적재용). */
+    public DataGoKrApi.ApiPage fetchAllPage(int pageNo, int numOfRows) {
+        return api.fetchPage(SERVICE, OP, Map.of(), pageNo, numOfRows);
+    }
+
     /** 이름으로 찾기(시작 목록 후보를 확인할 때 쓴다). */
     public DataGoKrApi.ApiPage searchByName(String itemName, int numOfRows) {
         return api.fetchPage(SERVICE, OP, Map.of("itemName", itemName), 1, numOfRows);
