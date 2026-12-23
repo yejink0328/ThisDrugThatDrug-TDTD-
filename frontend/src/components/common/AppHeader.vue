@@ -45,26 +45,10 @@ const isCheckPage = computed(() => {
   return ['register', 'result'].includes(route.name)
 })
 
-// 현재 저장한 조합 메뉴가 활성화되어 있는지 확인
-const isHistoryPage = computed(() => {
-  return route.name === 'history'
-})
-
 // 회원 이름
 const displayName = computed(() => {
   return auth.member?.displayName || '회원'
 })
-
-// 저장한 조합 메뉴 선택
-function openHistory() {
-  if (auth.isLoggedIn) {
-    router.push({ name: 'history' })
-    return
-  }
-
-  // 비회원은 기존 로그인 안내 사이드바 열기
-  emit('open-sidebar')
-}
 
 ///로그아웃
 
@@ -114,16 +98,9 @@ async function signOut() {
           병용 주의사항
         </RouterLink>
 
-        <button
-          type="button"
-          class="nav-item"
-          :class="{ active: isHistoryPage }"
-          :aria-current="isHistoryPage ? 'page' : undefined"
-          :disabled="authLoading"
-          @click="openHistory"
-        >
-          저장한 조합
-        </button>
+        <RouterLink class="nav-item" active-class="active" :to="{ name: 'map' }">
+          근처 약국
+        </RouterLink>
       </nav>
       
       <!-- 우측 사용자 메뉴 -->
@@ -556,7 +533,7 @@ async function signOut() {
    09. 작은 태블릿
    ========================================= */
 
-@media (min-width: 768px) and (max-width: 880px) {
+@media (min-width: 768px) and (max-width: 960px) {
   .user-name {
     display: none;
   }
@@ -591,9 +568,11 @@ async function signOut() {
     letter-spacing: -0.3px;
   }
 
-  .header-nav {
+  .header-nav .nav-item:first-child {
     display: none;
   }
+
+  .nav-item { font-size: 14px; }
 
   .user-profile {
     display: none;
@@ -643,5 +622,8 @@ async function signOut() {
     padding-inline: 12px;
     font-size: 13px;
   }
+}
+@media (max-width: 389px) {
+  .brand-name { display: none; }
 }
 </style>

@@ -15,6 +15,7 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: '/', name: 'register', component: RegisterView },
+    { path: '/map', name: 'map', component: () => import('@/views/MapView.vue') },
     {
       path: '/result',
       name: 'result',
