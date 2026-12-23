@@ -6,9 +6,6 @@ import ResultSummary from '@/components/result/ResultSummary.vue'
 import PairCard from '@/components/result/PairCard.vue'
 import AiChatCard from '@/components/result/AiChatCard.vue'
 import SymptomNotice from '@/components/result/SymptomNotice.vue'
-import SaveForm from '@/components/result/SaveForm.vue'
-import { useSavedStore } from '@/stores/useSavedStore'
-import { useToastStore } from '@/stores/useToastStore'
 import { useMedStore } from '@/stores/useMedStore'
 import { useAuthStore } from '@/stores/useAuthStore'
 const med = useMedStore()
@@ -44,69 +41,7 @@ watch(
   { immediate: true },
 )
 
-// 복용약 저장
-const saved = useSavedStore()
-const toast = useToastStore()
 const auth = useAuthStore()
-const saving = ref(false)
-const saveForm = ref(null)
-
-async function save(name) {
-  if (!auth.isLoggedIn) {
-    toast.show('로그인 후 저장할 수 있어요.')
-    return
-  }
-
-  if (saving.value) return
-  if (!result.value?.pairs.length || !med.candidate) return
-
-  saving.value = true
-
-  try {
-    const status = await saved.addRecord(med.currentMeds, name)
-
-    switch (status) {
-      case 'added':
-        toast.show('현재 복용약을 저장했어요.')
-        saveForm.value?.resetName()
-        break
-
-      case 'alreadySaved':
-        toast.show('이미 저장한 약 조합이에요.')
-        break
-
-      case 'duplicateName':
-        toast.show('이미 사용 중인 조합 이름이에요.')
-        break
-
-      case 'duplicateComposition':
-        toast.show('같은 약으로 구성된 조합이 이미 있어요.')
-        break
-
-      case 'duplicate':
-        toast.show('같은 이름 또는 구성의 조합이 이미 있어요.')
-        break
-
-      case 'unauthorized':
-        toast.show('로그인이 만료됐어요. 다시 로그인해 주세요.')
-        break
-
-      case 'empty':
-        toast.show('저장할 복용약을 먼저 등록해 주세요.')
-        break
-
-      case 'cancelled':
-        break
-
-      default:
-        toast.show('저장 결과를 확인하지 못했어요.')
-    }
-  } catch {
-    toast.show('저장하지 못했어요. 다시 시도해 주세요.')
-  } finally {
-    saving.value = false
-  }
-}
 </script>
 
 
@@ -135,7 +70,7 @@ async function save(name) {
       class="page-title"
       tabindex="-1"
     >
-      병용 주의사항 조회 결과
+      함께 먹을 때 주의사항 확인 결과
     </h1>
 
     <!-- 결과 영역 -->
@@ -205,7 +140,7 @@ async function save(name) {
         </a>
 
         <!-- 상세 결과 및 저장 영역 -->
-        <div class="result-grid">
+        <div class="result-grid single">
           <!-- 조합별 주의사항 -->
           <section
             class="pairs panel"
@@ -223,20 +158,6 @@ async function save(name) {
             />
           </section>
 
-          <!-- 현재 복용약 저장 -->
-          <SaveForm
-            ref="saveForm"
-            v-if="auth.isLoggedIn"
-            :medicines="med.currentMeds"
-            :candidate-name="med.candidate.name"
-            :saving="saving"
-            @save="save"
-          />
-          <aside v-else class="panel save-panel">
-            <h2>현재 복용약 저장</h2>
-            <p>로그인 후 저장할 수 있어요.</p>
-            <RouterLink class="button" :to="{ name: 'login' }">로그인하기</RouterLink>
-          </aside>
         </div>
 
         <AiChatCard
@@ -258,7 +179,7 @@ async function save(name) {
           aria-hidden="true"
         />
 
-        <p>복용 중인 약과 비교할 약을 선택해 주세요.</p>
+        <p>먹고 있는 약과 더 먹으려는 약을 선택해 주세요.</p>
 
         <RouterLink
           class="button"
@@ -278,7 +199,7 @@ async function save(name) {
       />
 
       <p>
-        이약저약은 등록된 의약품 정보를 바탕으로 병용 주의사항을 안내해요.
+        이약저약은 등록된 의약품 정보를 바탕으로 함께 먹을 때의 주의사항을 안내해요.
         개인의 건강 상태나 복용량에 따라 주의사항이 달라질 수 있으므로
         복용 전 의사·약사와 상담해 주세요.
       </p>
@@ -307,7 +228,7 @@ async function save(name) {
     --chat-width: clamp(324px, 28vw, 400px);
     --result-width: calc(var(--content-width) + var(--chat-width) + 2 * var(--page-padding) + 24px);
     max-width: var(--result-width);
-    padding-left: calc(var(--page-padding) + var(--chat-width) + 24px);
+    padding-right: calc(var(--page-padding) + var(--chat-width) + 24px);
     padding-top: 20px;
     min-height: calc(100dvh - var(--header-height));
   }
@@ -409,6 +330,11 @@ async function save(name) {
 
 .result-grid > * {
   min-width: 0;
+}
+
+/* 저장 칸을 약 선택 화면으로 옮겨서 결과는 한 칸으로 보여요. */
+.result-grid.single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 

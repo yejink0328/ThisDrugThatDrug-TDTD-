@@ -6,6 +6,7 @@ import { useToastStore } from '@/stores/useToastStore'
 import MedSearch from '@/components/register/MedSearch.vue'
 import MedList from '@/components/register/MedList.vue'
 import SymptomField from '@/components/register/SymptomField.vue'
+import SaveCurrentMeds from '@/components/register/SaveCurrentMeds.vue'
 import MedicalCenterBadge from '@/components/common/MedicalCenterBadge.vue'
 import AppIcon from '@/components/common/AppIcon.vue'
 
@@ -24,14 +25,14 @@ const candidateSearch = ref(null)
 const candidateList = computed(() => (med.candidate ? [med.candidate] : []))
 
 const hint = computed(() => {
-  if (!med.currentMeds.length) return '현재 복용 중인 약을 1개 이상 등록해 주세요.'
-  if (!med.candidate) return '비교할 약을 1개 선택해 주세요.'
+  if (!med.currentMeds.length) return '먹고 있는 약을 1개 이상 추가해 주세요.'
+  if (!med.candidate) return '더 먹으려는 약을 1개 선택해 주세요.'
   return ''
 })
 
 function onSelectCurrent(drug) {
   if (med.currentMeds.length >= MAX_CURRENT_MEDS) {
-    toast.show(`현재 복용약은 최대 ${MAX_CURRENT_MEDS}개까지 등록할 수 있어요.`)
+    toast.show(`먹고 있는 약은 최대 ${MAX_CURRENT_MEDS}개까지 추가할 수 있어요.`)
     return
   }
 
@@ -91,7 +92,7 @@ function goResult() {
         </h1>
 
         <p class="hero-description">
-          현재 복용약과 비교할 약을 선택하면 조합별 주의사항을 알려드려요.
+          먹고 있는 약과 더 먹으려는 약을 고르면 함께 먹을 때 주의할 점을 알려드려요.
         </p>
 
       </div>
@@ -111,7 +112,7 @@ function goResult() {
          <!-- 카드 제목 -->
         <div class="panel-heading">
           <span class="step" aria-hidden="true">1</span>
-            <h2 id="current-heading">현재 복용 중인 약</h2>
+            <h2 id="current-heading">먹고 있는 약</h2>
             <!-- 현재 등록 개수 / 최대 등록 가능 개수 -->
             <span
               class="medicine-count"
@@ -123,7 +124,7 @@ function goResult() {
         </div>
         <!-- 카드 설명 -->
         <p class="panel-description">
-          복용 중인 약을 최대 {{ MAX_CURRENT_MEDS }}개까지 추가해 주세요.
+          지금 먹고 있는 약을 최대 {{ MAX_CURRENT_MEDS }}개까지 추가해 주세요.
         </p>
 
         <!-- 현재 복용약 검색 -->
@@ -131,19 +132,22 @@ function goResult() {
          :key="`current-${med.sessionVersion}`"
           ref="currentSearch"
           name="current"
-          label="현재 복용약 이름"
+          label="먹고 있는 약 이름"
           placeholder="약 이름 검색 (예: 타이레놀)"
-          list-label="현재 복용 중인 약 검색 결과"
+          list-label="먹고 있는 약 검색 결과"
           @select="onSelectCurrent"
         />
         <!-- 현재 복용약 목록 -->
         <MedList
           :meds="med.currentMeds"
-          label="현재 복용 중인 약 목록"
+          label="먹고 있는 약 목록"
           empty-text="아직 추가한 약이 없어요."
           @remove="onRemoveCurrent"
           @emptied="currentSearch?.focus()"
         />
+
+        <!-- 먹고 있는 약을 내 약 목록에 저장 -->
+        <SaveCurrentMeds />
       </section>
 
       <!-- 02. 비교할 약 -->
@@ -151,7 +155,7 @@ function goResult() {
         <!-- 카드 제목 -->
         <div class="panel-heading">
           <span class="step" aria-hidden="true">2</span>
-            <h2 id="candidate-heading">비교할 약</h2>     
+            <h2 id="candidate-heading">더 먹으려는 약</h2>     
         <!-- 등록한 약 개수 -->
         <span
           v-if="candidateList.length > 0"
@@ -162,7 +166,7 @@ function goResult() {
         </div>
         <!-- 카드 설명 -->
         <p class="panel-description">
-          현재 복용약과 비교할 약 한 가지를 선택해 주세요.
+          새로 먹으려는 약 한 가지를 선택해 주세요.
         </p>
 
         <!-- 비교할 약 검색 -->
@@ -170,17 +174,17 @@ function goResult() {
           :key="`candidate-${med.sessionVersion}`"
           ref="candidateSearch"
           name="candidate"
-          label="비교할 약 이름"
+          label="더 먹으려는 약 이름"
           placeholder="약 이름 검색 (예: 부루펜)"
-          list-label="비교할 약 검색 결과"
+          list-label="더 먹으려는 약 검색 결과"
           @select="onSelectCandidate"
         />
 
         <!-- 비교할 약 목록 -->
         <MedList
           :meds="candidateList"
-          label="비교할 약 목록"
-          empty-text="비교할 약을 선택해 주세요."
+          label="더 먹으려는 약 목록"
+          empty-text="더 먹으려는 약을 선택해 주세요."
           @remove="onRemoveCandidate"
           @emptied="candidateSearch?.focus()"
         />
