@@ -1,95 +1,217 @@
 # 이약저약 (This Drug That Drug, TDTD)
 
-새 약을 먹기 전에, 현재 복용 중인 약과 확인된 정보를 한 화면에 모아
-**확인된 사실과 확인하지 못한 범위**를 보여주고, 약사·의사 상담을 돕는 웹 서비스입니다.
+**먹고 있는 약에 약을 하나 더 먹어도 될지 궁금할 때**, 식약처 DUR 정보로 함께 먹을 때의 주의사항을 확인하고 쉬운 말로 설명해 주는 웹 서비스입니다.
 
-> ⚠️ 이 프로젝트는 학습·포트폴리오용 시연 서비스입니다.
-> 실제 복약 판단에 사용하지 마세요. 의사·약사의 상담을 대체하지 않습니다.
+- 서비스 주소: <!-- 배포 주소를 넣으세요 -->
+- 개발 기간: 2026.11.23 ~ 2026.12.23
+- 팀: 김예진, 전제은
 
-## 개발 기간
-2026.11.23 ~ 2026.12.23
+> ⚠️ 학습·시연용 서비스입니다. 의사·약사의 상담을 대신하지 않으며, 복용 여부를 결정해 주지 않습니다.
 
-## 팀
-- (김예진 / 담당 기능)
-- (전제은 / 담당 기능)
+<!-- 화면 캡처: docs/images/ 에 파일을 넣고 아래 주석을 푸세요
+| 약 선택 | 결과와 AI 채팅 | 내 약 목록 | 주변 약국·병원 |
+|---|---|---|---|
+| ![약 선택](docs/images/register.png) | ![결과](docs/images/result.png) | ![내 약 목록](docs/images/history.png) | ![지도](docs/images/map.png) |
+-->
+
+## 왜 만들었나요
+
+일반의약품은 처방전 없이 살 수 있어 안전하다고 여기기 쉽지만, 이미 먹고 있는 약이 있다면 이야기가 달라집니다. 종합감기약이나 진통제처럼 여러 성분이 섞인 약은 **제품 이름만 봐서는 성분이 겹치는지, 함께 먹으면 안 되는 조합인지 알기 어렵습니다.**
+
+대한약사회 지역의약품안전센터가 2026년 4~6월 접수한 일반의약품 부작용 283건을 분석한 결과, 가장 많이 보고된 약물군은 감기약·항히스타민제 같은 호흡기계 약물이었고, 센터는 일반약도 복용 중인 처방약을 확인해야 한다고 강조했습니다. ([뉴시스, 2026.07.14](https://mobile.newsis.com/view/NISX20260714_0003709322))
+
+이약저약은 공공 의약품 데이터(식약처 DUR)를 바탕으로 **먹고 있는 약과 더 먹으려는 약을 비교해, 함께 먹을 때의 주의사항을 쉬운 말로 보여주는** 서비스입니다. 의사·약사의 판단을 대신하거나 복용 가능 여부를 확정하지 않으며, 확인하지 못한 부분은 확인하지 못했다고 알려 상담으로 이어지도록 돕습니다.
+
+## 이런 분께 필요해요
+
+**밤에 갑자기 약을 더 먹어야 할 때**
+감기로 처방약을 먹던 중 속쓰림이 생겨, 집에 있던 위장약을 더 먹으려 합니다. 늦은 밤이라 약국에 물어보기 어렵습니다.
+→ 먹고 있는 약과 위장약을 고르고 지금 상황(속쓰림)을 적으면, 함께 먹을 때 주의할 점과 약사에게 물어볼 내용을 정리해 줍니다. 가까운 약국·병원은 지도에서 찾을 수 있습니다.
+
+**늘 먹는 약이 있고, 가끔 일반약을 더할 때**
+고혈압·고지혈증 약 3~4가지를 매일 먹으며, 감기나 근육통이 있을 때 일반약을 하나씩 더합니다.
+→ 매일 먹는 약을 **내 약 목록**에 저장해 두고, 새 약이 생길 때마다 불러와 바로 비교합니다.
+
+## 주요 기능
+
+| 기능 | 설명 |
+|---|---|
+| 약 검색 | 이름을 입력하면 자동완성으로 고릅니다. DB에 없는 약은 공공 API에서 찾아 저장합니다. |
+| 함께 먹을 때 주의사항 | 병용금기, 같은 성분 중복, 같은 효능군 중복을 확인해 **위험 · 주의 · 확인 필요 · 해당 없음**으로 보여줍니다. |
+| 상황 입력과 AI 설명 | 지금 겪는 증상을 적으면, 판정 결과와 약 설명서(e약은요)를 근거로 쉬운 말로 정리합니다. 궁금한 점은 채팅으로 물을 수 있습니다(같은 약 조합에 하루 3번, 로그인하면 10번). |
+| 내 약 목록 | 카카오로 로그인하면 먹고 있는 약을 저장하고, 불러와 다시 비교하거나 삭제할 수 있습니다. |
+| 주변 약국·병원 | 현재 위치나 장소 이름으로 가까운 약국과 병원을 지도에서 찾습니다. |
+| 회원 | 카카오 로그인·로그아웃, 로그인 유지, 회원 탈퇴(저장한 정보 삭제, 카카오 연결 해제) |
+
+### 기획에서 달라진 점
+
+| 기획 | 현재 | 바꾼 이유 |
+|---|---|---|
+| 비교할 때 DUR API를 호출해 판정 | DUR 규칙과 약 정보를 **DB에 미리 적재**하고 DB로만 판정 | 외부 API가 느리거나 멈춰도 판정이 흔들리지 않도록 |
+| AI는 검색 결과 설명, 로그인 필요 | 로그인 없이 사용(같은 약 조합 질문 하루 3번, 로그인하면 10번), **상황 입력·채팅 질문·설명서 대조** 추가 | 사용자는 이미 아픈 곳이 있고 새 증상 때문에 약을 더하려는 상황이라, 그 상황에 맞춘 설명이 필요 |
+| AI가 "같이 먹으면 안 됩니다"처럼 안내 | 판정은 DUR 규칙만, AI는 근거 안에서 설명만. 복용·중단 지시나 "안전해요" 같은 표현은 걸러냄 | 의사·약사 지시 없는 복용 판단을 막기 위해 |
+| e약은요로 약 검색·상세 조회 | 검색은 DUR 품목정보, e약은요는 AI 설명의 **설명서 대조**에 사용 | 판정에 쓰는 품목코드와 검색 결과를 일치시키기 위해 |
+| 약조합 저장 | 먹고 있는 약을 **내 약 목록**으로 저장(약 선택 화면에서) | 다음 비교 때 다시 쓰는 것은 '먹고 있는 약'이라서 |
+| – | 주변 약국·병원 지도, 로그인 유지 추가 | 상담으로 이어지는 마지막 단계를 돕기 위해 |
+
+## 판정 원칙
+
+이 서비스에서 가장 신경 쓴 부분입니다.
+
+1. **판정은 DUR 규칙으로만 합니다.** 병용금기·성분 중복·효능군 중복은 DB에 적재한 식약처 DUR 정보로 판정하고, AI는 판정을 바꾸지 않습니다.
+2. **결과는 네 단계입니다.**
+
+   | 단계 | 뜻 |
+   |---|---|
+   | 위험 | 병용금기로 등록된 성분 조합이 있어요 |
+   | 주의 | 같은 성분이나 같은 효능군의 약이 겹쳐요 |
+   | 확인 필요 | DUR 정보에서 찾지 못한 성분이나 성분 정보가 없는 약이 있어 확인하지 못했어요 |
+   | 해당 없음 | 확인한 범위의 DUR 정보에서는 해당되지 않아요 (안전하다는 뜻은 아니에요) |
+
+3. **확인하지 못한 것은 확인하지 못했다고 말합니다.** 성분을 모르는 약을 "해당 없음"으로 보여주지 않습니다.
+4. **AI는 주어진 근거 안에서만 설명합니다.** 판정 결과, 약 설명서(e약은요) 문장, 사용자가 적은 상황만 근거로 씁니다. "괜찮아요·안전해요" 같은 단정이나, 설명서 인용이 아닌 복용·중단 지시는 답변에서 걸러냅니다.
+5. **상담으로 이어지게 합니다.** 의사·약사에게 전할 내용(약 이름, 마지막으로 먹은 시간, 양, 횟수)을 안내하고, 위험 신호가 담긴 증상에는 진료를 먼저 권합니다.
+6. **개인정보를 남기지 않습니다.** 사용자가 적은 증상과 질문은 로그에 남기지 않습니다.
+
+## 구조
+
+```
+브라우저 ── Netlify (Vue 3) ──/api 프록시──▶ Railway (Spring Boot) ──▶ MySQL
+                                              │
+                                              ├─ 공공데이터포털: DUR 성분정보·품목정보, e약은요
+                                              ├─ 카카오: 로그인, 회원 연결 해제
+                                              └─ GMS: AI 설명·답변
+브라우저 ── 카카오 지도 JavaScript SDK (주변 약국·병원)
+```
+
+- 공공데이터·AI·카카오 서버 키는 **백엔드에만** 있습니다. 브라우저에는 지도 JavaScript 키만 들어갑니다.
+- 판정할 때는 외부 API를 부르지 않고 DB만 씁니다.
+
+## 데이터
+
+| 출처 | 쓰는 곳 |
+|---|---|
+| 식약처 DUR 성분정보 API | 병용금기 성분 쌍과 사유, 효능군 중복, 성분 이름 사전 |
+| 식약처 DUR 품목정보 API | 약 이름·품목코드·구성 성분 (허가 상태 '정상'인 약 약 2만 3천 건 적재) |
+| 식약처 e약은요 API | 약 설명서 문장 (AI 설명의 근거 대조) |
+| 카카오 로그인 · 카카오 지도 API | 회원 인증, 주변 약국·병원 검색 |
+
+**데이터의 한계**: 연령·임부·노인 금기는 아직 반영하지 않았습니다. 일부 마약류·향정신성의약품은 공공 API가 성분을 제공하지 않아 '확인 필요'로 표시합니다. 성분 이름 사전에 없는 성분도 '확인 필요'로 표시합니다.
 
 ## 기술 스택
-- Backend: Java, Spring Boot, MySQL
-- Frontend: Vue (모바일 대응 포함 SPA)
-- 데이터: 공공데이터포털 e약은요, DUR API
-- 협업: GitHub Projects
 
-## 진행 상황
-기획 및 초기 세팅 중
+| 구분 | 사용 기술 |
+|---|---|
+| Backend | Java 17, Spring Boot 4.2, MyBatis, MySQL |
+| Frontend | Vue 3, Vue Router, Pinia, Vite, axios |
+| 외부 API | 식약처 DUR 성분정보·품목정보, e약은요, 카카오 로그인·지도, GMS(AI 모델 호출) |
+| 배포 | Netlify(프론트), Railway(백엔드·MySQL, Docker) |
+| 협업 | GitHub(브랜치·PR), GitHub Projects |
 
-## Vue 뼈대 push 완료 - 시작 방법
+## 로컬에서 실행하기
 
-git pull
-cd frontend
-npm install
-npm run dev
+필요한 것: JDK 17, MySQL 8, Node.js 22.18 이상, 공공데이터포털 인증키, 카카오 앱 키, GMS 키
 
--> 브라우저에서 헤더와 임시 화면이 보이면 준비 완료
-
-## 전체 프로젝트 시작방법
-1) 터미널에 다음 실행
+### 1. DB 만들기
+```bash
 cd backend
-.\mvnw.cmd spring-boot:run
+./scripts/setup-db.sh          # 스키마 생성 (MySQL 관리자 비밀번호를 한 번 묻습니다)
+```
 
-2) 새 터미널 열고 다음 실행
+### 2. 백엔드 설정과 실행
+```bash
+cp application-local.properties.example application-local.properties
+# application-local.properties 에 값을 채웁니다 (이 파일은 git에 올리지 않습니다)
+./scripts/load-data.sh         # DUR 규칙과 시작 약 목록 적재
+./mvnw spring-boot:run         # Windows: .\mvnw.cmd spring-boot:run
+```
+
+| 설정 이름 | 내용 |
+|---|---|
+| `spring.datasource.username`, `spring.datasource.password` | MySQL 계정 |
+| `datagokr.service-key` | 공공데이터포털 인증키 |
+| `kakao.client-id`, `kakao.client-secret`, `kakao.redirect-uri`, `kakao.admin-key` | 카카오 로그인 앱 설정 (모두 **같은 카카오 앱**의 값) |
+| `app.frontend-url` | 로그인 후 돌아갈 프론트 주소 |
+| `gms.api-key`, `gms.model` | AI 설정 |
+
+배포 환경에서는 같은 값을 환경 변수로 넣습니다. (예: `DATAGOKR_SERVICE_KEY`, `KAKAO_ADMIN_KEY`, `GMS_API_KEY`)
+
+### 3. 프론트 실행
+```bash
 cd frontend
-npm run dev
+cp .env.example .env.local     # VITE_KAKAO_MAP_JS_KEY 에 카카오 지도 JavaScript 키 입력
+npm install
+npm run dev                    # http://localhost:5173
+```
 
-#### 각자 브랜치를 만들어서 작업:
-  김예진 (등록 화면) git checkout -b feature/register
-  전제은 (결과·저장 화면) git checkout -b feature/result
+### 테스트
+```bash
+cd backend && ./mvnw test                  # 일부 테스트는 로컬 MySQL이 필요합니다
+cd frontend && node --test tests/
+```
 
-#### git commit convention
-- feat: 새로운 기능 추가
-- fix: 버그 수정
-- docs: 문서 수정
-- chore: 파일 및 폴더 이동, README 수정 등 기타
+## 데이터 적재
 
-[담당 파일]
-- 김예진 : views/RegisterView.vue, 
-          components/register/(MedSearch, MedList)
-- 전제은 : views/ResultView.vue, 
-          views/HistoryView.vue,
-          components/result/(ResultSummary, PairCard, SaveForm),
-          components/saved/(SavedSidebar의 목록 부분, SavedCard),
-          stores/useSavedStore.js
+서버를 켤 때 옵션을 주면 한 번 실행됩니다. 배포 환경에서는 환경 변수로 켜고, 끝나면 **변수를 지웁니다**.
 
-공통(함부로 수정 금지): App.vue, 
-                    router/index.js,
-                    main.js,
-                    assets/styles/,
-                    components/common/,
-                    stores/useMedStore.js,
-                    stores/useToastStore.js,
-                    api/, data/, utils/
-→ 공통 파일을 고쳐야 하면 먼저 말하기
+| 작업 | 로컬 실행 옵션 | 배포 환경 변수 |
+|---|---|---|
+| DUR 규칙 새로 적재 | `--rules.refresh=true` | `RULES_REFRESH=true` |
+| DUR 품목 전체 적재 (이미 있는 약은 건너뜀) | `--drugs.bulk-load=true` | `DRUGS_BULK_LOAD=true` (+ 선택: `DRUGS_BULK_START_PAGE`, `DRUGS_BULK_MAX_PAGES`, `DRUGS_BULK_PAGE_SIZE`) |
+| 품목코드로 약 추가 | `--drugs.add=품목코드,품목코드` | – |
 
-[지켜야 할 약속]
-1. 화면 이동은 route 이름으로: router.push({ name: 'register' | 'result' | 'history' })
-2. 각 화면의 <h1>에는 tabindex="-1" 유지 (화면 전환 시 포커스 이동에 필요)
-3. 약 데이터는 api/drugApi.js의 함수만 호출
-   searchDrugs(keyword) / getDrugsByIds(ids) / checkCombination(currentMeds, candidate)
-   (모두 async. data/나 utils/check.js를 직접 import하지 않기)
-4. 복용 중인 약·후보약은 useMedStore로만 다루기
-   currentMeds, candidate, canCheck,
-   addCurrent(drug) → 'added' | 'duplicate', removeCurrent(id),
-   setCandidate(drug), clearCandidate(), setCurrentMeds(meds)
-5. 안내 토스트는 useToastStore().show('문구')
-6. 약 객체 모양: { id, name, ingredient, ... }
+로컬 예: `./mvnw spring-boot:run -Dspring-boot.run.arguments="--drugs.bulk-load=true"`
 
-[이미 만들어 둔 공통 컴포넌트]
-AppIcon(name: search|close|menu), LevelTag(level), NoticeBox(title, 본문은 slot),
-MedicalCenterBadge, AppHeader, AppToast
-공통 CSS 클래스(base.css): .button .ghost .icon-button .panel .caption .lead
-  .page-title .empty .med-name .sr-only, 판정 색상 .dg .wn .ca .ok
+## 주요 API
 
-[조율 사항]
-- 저장 기록의 "불러오기"는 useMedStore.setCurrentMeds()를 호출
-- 저장된 약 목록 표시는 MedList를 재사용: MedList에 removable prop을 두고
-  :removable="false"로 사용 (MedList 완성 전에는 임시로 간단한 목록 사용)
-- RegisterView의 goResult 버튼은 임시 테스트용 → 추후 실제 "먹어도 되는지 검색하러 가기" 버튼으로 교체
+| 방식 | 경로 | 설명 |
+|---|---|---|
+| GET | `/api/drugs/search?keyword=` | 약 검색 (자동완성) |
+| GET | `/api/drugs?ids=` | 품목코드로 약 조회 |
+| POST | `/api/check` | 함께 먹을 때 주의사항 판정 |
+| POST | `/api/ai/explain` | 결과 쉬운 말 설명 |
+| POST | `/api/ai/ask` | 질문하기 |
+| GET | `/api/auth/kakao` · `/api/auth/kakao/callback` | 카카오 로그인 |
+| GET · PATCH · DELETE | `/api/auth/me` | 내 정보 · 이름 수정 · 회원 탈퇴 |
+| POST | `/api/auth/logout` | 로그아웃 |
+| GET · POST · DELETE | `/api/saved-combinations` | 내 약 목록 조회 · 저장 · 삭제 |
+
+## 폴더 구조
+
+```
+backend/
+  src/main/java/com/tdtd/backend/
+    ai/         AI 설명·질문, 금지 표현 검사, 설명서 대조
+    client/     공공데이터·카카오·GMS 호출
+    drug/       약 검색·적재
+    rules/      DUR 규칙 적재
+    judgment/   판정
+    controller/ web/   API
+  src/main/resources/mapper/   MyBatis SQL
+  sql/        스키마 (dur_schema_mysql_v4.sql)
+  scripts/    DB 만들기·적재 스크립트
+frontend/
+  src/views/       화면 (약 선택, 결과, 내 약 목록, 지도, 로그인, 회원 정보)
+  src/components/  화면 조각 (register, result, saved, common)
+  src/api/         서버 호출
+  src/stores/      상태 (약 선택, 로그인, 내 약 목록, 알림)
+docs/              협업 규칙 등 문서
+```
+
+## 팀
+
+| 이름 | 맡은 부분 |
+|---|---|
+| 김예진 | 약 검색·자동완성, DUR 데이터 적재(성분·품목), 판정(병용금기·성분 중복·효능군 중복), AI 설명·질문(서버), 배포 |
+| 전제은 | 카카오 회원 기능(가입·로그인·로그아웃·탈퇴·로그인 유지), 내 약 목록, 결과 화면, AI 채팅 화면, 주변 약국·병원 지도 |
+
+## 다음 계획
+
+- DUR 연령·임부·노인 금기와 1일 최대 투여량 반영
+- 성분 정보가 없는 약은 의약품 허가정보 API로 보충
+- 지금 문을 연 약국, 공공 심야약국 안내
+- 처방받은 약을 더 쉽게 입력하는 방법(약 봉투 안내 등)
+
+## 협업 규칙
+
+브랜치·커밋 규칙과 보안 수칙은 [docs/collaboration.md](docs/collaboration.md)에 있습니다.
