@@ -2,9 +2,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { categories, loadMaps, nearby } from '@/api/kakaoMap'
 
-const props = defineProps({ embedded: Boolean })
 const key = import.meta.env.VITE_KAKAO_MAP_JS_KEY?.trim()
-let visibility
 const canvas = ref(null)
 const list = ref(null)
 const query = ref('')
@@ -147,18 +145,9 @@ async function init() {
   }
 }
 
-onMounted(() => {
-  if (!props.embedded || !window.IntersectionObserver) return init()
-  visibility = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return
-    visibility.disconnect()
-    init()
-  })
-  visibility.observe(canvas.value)
-})
+onMounted(init)
 onBeforeUnmount(() => {
   version++
-  visibility?.disconnect()
   observer?.disconnect()
   clearMarkers()
   pin?.setMap(null)
@@ -166,8 +155,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section :class="{ embedded }" aria-label="주변 병의원·약국">
-    <component :is="embedded ? 'h2' : 'h1'" tabindex="-1">주변 병의원·약국</component>
+  <section aria-label="주변 병의원·약국">
+    <h1 tabindex="-1">주변 병의원·약국</h1>
     <p>위치 권한을 허용하면 카카오맵에 현재 위치를 전달해 주변을 검색해요. 지역명으로도 찾을 수 있어요.</p>
     <form v-if="ready" @submit.prevent="findArea">
       <input v-model="query" type="search" aria-label="지역 또는 장소" placeholder="지역, 역, 건물 이름" maxlength="80" />
@@ -215,8 +204,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.embedded { margin-top: 44px; }
-h1, h2 { font-size: clamp(24px, 3vw, 34px); color: var(--ink); margin: 0 0 6px; }
+h1 { font-size: clamp(24px, 3vw, 34px); color: var(--ink); margin: 0 0 6px; }
 p { margin: 0; color: var(--secondary); line-height: 1.6; overflow-wrap: anywhere; }
 form, .filters { display: flex; gap: 8px; }
 form { margin-top: 20px; }
