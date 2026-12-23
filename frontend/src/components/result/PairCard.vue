@@ -50,14 +50,14 @@ function describe(finding) {
 
     rows.push({
       label: '조회 범위',
-      text: '현재 제공되는 정보만으로는 해당 성분의 병용 주의사항을 확인할 수 없어요.',
+      text: '현재 제공되는 정보만으로는 해당 성분의 함께 먹을 때 주의사항을 확인할 수 없어요.',
       tone: 'scope',
       level,
     })
 
     rows.push({
       label: '확인 방법',
-      text: '약 봉투나 제품에 표시된 성분명과 현재 복용 중인 약을 의사·약사에게 알려 주세요.',
+      text: '약 봉투나 제품에 표시된 성분명과 지금 먹고 있는 약을 의사·약사에게 알려 주세요.',
       tone: 'scope',
       level,
     })
@@ -70,7 +70,7 @@ function describe(finding) {
     return [
       {
         label: '약 정보 미확인',
-        text: '선택한 약의 정보를 찾지 못해 병용 주의사항을 비교하지 못했어요.',
+        text: '선택한 약의 정보를 찾지 못해 함께 먹을 때 주의사항을 확인하지 못했어요.',
         tone: 'scope',
         level,
       },
@@ -189,8 +189,8 @@ const details = computed(() => {
 })
 
 const drugs = computed(() => [
-  { role: '복용약', drug: props.pair.medicine },
-  { role: '비교 약', drug: props.candidate },
+  { role: '먹고 있는 약', drug: props.pair.medicine },
+  { role: '더 먹으려는 약', drug: props.candidate },
 ])
 </script>
 
@@ -232,11 +232,11 @@ const drugs = computed(() => [
         <p v-if="item.matchBy === 'CODE'">성분 코드가 일치해요.</p>
         <p v-else-if="item.matchBy === 'NAME'">성분명만 일치해요. 같은 성분인지 확인이 필요해요.</p>
         <p v-if="item.withIngredient">
-          <strong>복용약 성분</strong>
+          <strong>먹고 있는 약 성분</strong>
           {{ item.withIngredient }}
         </p>
         <p v-if="item.newIngredient">
-          <strong>비교 약 성분</strong>
+          <strong>더 먹으려는 약 성분</strong>
           {{ item.newIngredient }}
         </p>
         <p v-if="item.groupName">
