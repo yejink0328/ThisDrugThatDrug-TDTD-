@@ -30,8 +30,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 // 각자 dur_service_test와 필요한 테이블을 준비하고,
 // application-local.properties의 DB 계정에 접근 권한을 설정합니다.
 @SpringBootTest(properties = {
-        "spring.sql.init.mode=always",
-        "spring.sql.init.schema-locations=file:sql/member_withdrawal.sql",
         "spring.datasource.url=jdbc:mysql://localhost:3306/dur_service_test"
 })
 class SavedCombinationServiceTest {
