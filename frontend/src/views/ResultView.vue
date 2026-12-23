@@ -179,7 +179,7 @@ const auth = useAuthStore()
           aria-hidden="true"
         />
 
-        <p>먹고 있는 약과 더 먹으려는 약을 선택해 주세요.</p>
+        <p>먹고 있는 약과 확인하고 싶은 약을 선택해 주세요.</p>
 
         <RouterLink
           class="button"

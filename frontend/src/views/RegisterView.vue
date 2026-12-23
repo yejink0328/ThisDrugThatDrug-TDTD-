@@ -26,7 +26,7 @@ const candidateList = computed(() => (med.candidate ? [med.candidate] : []))
 
 const hint = computed(() => {
   if (!med.currentMeds.length) return '먹고 있는 약을 1개 이상 추가해 주세요.'
-  if (!med.candidate) return '더 먹으려는 약을 1개 선택해 주세요.'
+  if (!med.candidate) return '확인하고 싶은 약을 1개 선택해 주세요.'
   return ''
 })
 
@@ -92,7 +92,7 @@ function goResult() {
         </h1>
 
         <p class="hero-description">
-          먹고 있는 약과 더 먹으려는 약을 고르면 함께 먹을 때 주의할 점을 알려드려요.
+          먹고 있는 약과 확인하고 싶은 약을 고르면 함께 먹을 때 주의할 점을 알려드려요.
         </p>
 
       </div>
@@ -155,7 +155,7 @@ function goResult() {
         <!-- 카드 제목 -->
         <div class="panel-heading">
           <span class="step" aria-hidden="true">2</span>
-            <h2 id="candidate-heading">더 먹으려는 약</h2>     
+            <h2 id="candidate-heading">확인할 약</h2>     
         <!-- 등록한 약 개수 -->
         <span
           v-if="candidateList.length > 0"
@@ -166,25 +166,25 @@ function goResult() {
         </div>
         <!-- 카드 설명 -->
         <p class="panel-description">
-          새로 먹으려는 약 한 가지를 선택해 주세요.
+          새로 확인하고 싶은 약 한 가지를 선택해 주세요.
         </p>
 
-        <!-- 비교할 약 검색 -->
+        <!-- 확인하고 싶은 약 검색 -->
         <MedSearch
           :key="`candidate-${med.sessionVersion}`"
           ref="candidateSearch"
           name="candidate"
-          label="더 먹으려는 약 이름"
+          label="확인 할 약 이름"
           placeholder="약 이름 검색 (예: 부루펜)"
-          list-label="더 먹으려는 약 검색 결과"
+          list-label="확인할 약 검색 결과"
           @select="onSelectCandidate"
         />
 
-        <!-- 비교할 약 목록 -->
+        <!-- 확인하고 싶은 약 목록 -->
         <MedList
           :meds="candidateList"
-          label="더 먹으려는 약 목록"
-          empty-text="더 먹으려는 약을 선택해 주세요."
+          label="확인할 약 목록"
+          empty-text="확인할 약을 선택해 주세요."
           @remove="onRemoveCandidate"
           @emptied="candidateSearch?.focus()"
         />

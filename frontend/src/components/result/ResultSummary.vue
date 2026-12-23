@@ -186,7 +186,7 @@ const resultDescription = computed(() => {
         </span>
 
         <span class="candidate-name">
-          더 먹으려는 약 {{ candidateName }}
+          확인할 약 : {{ candidateName }}
         </span>
       </div>
 
