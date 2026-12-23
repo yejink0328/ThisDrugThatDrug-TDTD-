@@ -30,8 +30,8 @@ public class AiController {
         @Size(max = 15) List<@Pattern(regexp = "\\d{1,20}") String> existingIds,
         @Size(max = 600) String symptom) {}
 
-    /** cached = true 이면 이미 만들어 둔 설명을 다시 보여 준 것이다. */
-    public record ExplainResponse(String explanation, boolean cached) {}
+    /** cached = true 이면 이미 만들어 둔 설명을 다시 보여 준 것이다. sections = 세 칸으로 나눈 설명(형식을 못 알아보면 null). */
+    public record ExplainResponse(String explanation, boolean cached, AiExplainService.Sections sections) {}
 
     /** 질문은 둘 중 하나만 보낸다: 미리 정한 질문의 questionId, 또는 직접 쓴 question(100자 이내). */
     public record AskRequest(
@@ -55,7 +55,7 @@ public class AiController {
     @PostMapping("/explain")
     public ExplainResponse explain(@Valid @RequestBody ExplainRequest request) {
         var result = service.explain(request.newId(), request.existingIds(), request.symptom());
-        return new ExplainResponse(result.text(), result.cached());
+        return new ExplainResponse(result.text(), result.cached(), AiExplainService.parseSections(result.text()));
     }
 
     @PostMapping("/ask")

@@ -158,7 +158,7 @@ const resultDescription = computed(() => {
 
   // 조회 범위 밖의 성분
   if (findings.some(item => item.type === 'OUT_OF_SCOPE')) {
-    return '현재 제공되는 정보만으로는 일부 성분의 병용 주의사항을 확인하기 어려워요. 주의사항이 없다는 의미는 아니므로 복용 전 의사·약사와 상담해 주세요.'
+    return '현재 제공되는 정보만으로는 일부 성분의 함께 먹을 때 주의사항을 확인하기 어려워요. 주의사항이 없다는 의미는 아니므로 복용 전 의사·약사와 상담해 주세요.'
   }
 
   // 그 외 조회 결과
@@ -182,11 +182,11 @@ const resultDescription = computed(() => {
     <div class="summary-content">
       <div class="summary-meta">
         <span class="summary-badge">
-          병용 주의사항 조회 결과
+          함께 먹을 때 주의사항
         </span>
 
         <span class="candidate-name">
-          비교 약 {{ candidateName }}
+          확인할 약 : {{ candidateName }}
         </span>
       </div>
 

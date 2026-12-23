@@ -95,7 +95,7 @@ async function signOut() {
           :class="{ active: isCheckPage }"
           :to="{ name: 'register' }"
         >
-          병용 주의사항
+          함께 먹어도 될까?
         </RouterLink>
 
         <RouterLink class="nav-item" active-class="active" :to="{ name: 'map' }">
@@ -170,7 +170,7 @@ async function signOut() {
         <button
           class="icon-button bookmark-button"
           type="button"
-          aria-label="저장한 복용약 사이드바 열기"
+          aria-label="내 약 목록 열기"
           aria-controls="sidebar"
           aria-haspopup="dialog"
           :aria-expanded="sidebarOpen"
@@ -239,8 +239,8 @@ async function signOut() {
 .brand-symbol {
   display: block;
 
-  width: 68px;
-  height: 44px;
+  width: 54px;
+  height: 35px;
 
   flex-shrink: 0;
 
@@ -259,7 +259,7 @@ async function signOut() {
 
   color: var(--ink);
 
-  font-size: 24px;
+  font-size: 20px;
   font-weight: var(--weight-extrabold);
   line-height: 1;
   letter-spacing: -0.2px;
@@ -501,12 +501,12 @@ async function signOut() {
   }
 
   .brand-symbol {
-    width: 58px;
-    height: 38px;
+    width: 47px;
+    height: 30px;
   }
 
   .brand-name {
-    font-size: 22px;
+    font-size: 19px;
   }
 
   .nav-item {
@@ -559,12 +559,12 @@ async function signOut() {
   }
 
   .brand-symbol {
-    width: 47px;
-    height: 32px;
+    width: 40px;
+    height: 26px;
   }
 
   .brand-name {
-    font-size: 19px;
+    font-size: 17px;
     letter-spacing: -0.3px;
   }
 
@@ -606,12 +606,12 @@ async function signOut() {
   }
 
   .brand-symbol {
-    width: 42px;
-    height: 30px;
+    width: 36px;
+    height: 24px;
   }
 
   .brand-name {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .header-actions {

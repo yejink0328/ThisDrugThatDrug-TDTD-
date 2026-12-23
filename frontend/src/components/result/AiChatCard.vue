@@ -32,7 +32,7 @@ watch(showPrompts, scrollToEnd)
       <span class="avatar" aria-hidden="true">AI</span>
       <div>
         <h2 id="chat-title">AI 결과 도우미</h2>
-        <p :title="candidate.name">{{ candidate.name }} · 복용약 {{ currentMeds.length }}개</p>
+        <p :title="candidate.name">{{ candidate.name }} · 먹고 있는 약 {{ currentMeds.length }}개</p>
       </div>
     </header>
 
@@ -104,7 +104,7 @@ watch(showPrompts, scrollToEnd)
   .chat {
     position: fixed;
     top: calc(var(--header-height) + 20px);
-    left: max(var(--page-padding), calc((100% - var(--result-width)) / 2 + var(--page-padding)));
+    right: max(var(--page-padding), calc((100% - var(--result-width)) / 2 + var(--page-padding)));
     width: var(--chat-width);
     height: calc(100dvh - var(--header-height) - 40px);
     z-index: 5;

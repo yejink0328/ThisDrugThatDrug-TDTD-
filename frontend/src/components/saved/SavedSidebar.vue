@@ -87,10 +87,10 @@ onBeforeUnmount(() => {
             v-if="auth.isLoggedIn"
             :to="{ name: 'history' }"
             class="drawer-title-link"
-            aria-label="저장함, 저장한 조합 전체 보기"
+            aria-label="내 약 목록 전체 보기"
             @click="emit('close')"
           >
-            <span>저장함</span>
+            <span>내 약 목록</span>
 
             <AppIcon
               name="arrow-right"
@@ -99,14 +99,14 @@ onBeforeUnmount(() => {
             />
           </RouterLink>
 
-          <span v-else>저장함</span>
+          <span v-else>내 약 목록</span>
         </h2>
       </div>
 
       <button
         class="icon-button"
         type="button"
-        aria-label="저장함 닫기"
+        aria-label="내 약 목록 닫기"
         autofocus
         @click="emit('close')"
       >
@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
           type="button"
           @click="goTo('history')"
         >
-          저장한 조합 전체 보기
+          내 약 목록 전체 보기
 
           <AppIcon
             name="arrow-right"
@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="drawer-list">
-        <h3>저장한 조합</h3>
+        <h3>내 약 목록</h3>
 
         <SavedHistory
           drawer-only
@@ -168,10 +168,10 @@ onBeforeUnmount(() => {
         <AppIcon name="bookmark" :size="34" />
       </span>
 
-      <h3>저장한 약을 다시 비교해 보세요.</h3>
+      <h3>저장한 약으로 다시 확인해 보세요.</h3>
 
       <p>
-        로그인하면 저장한 복용약 조합을 확인하고
+        로그인하면 먹고 있는 약을 내 약 목록에 저장하고
         다음 비교에 다시 사용할 수 있어요.
       </p>
 

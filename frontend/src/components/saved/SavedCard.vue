@@ -1,3 +1,74 @@
+<template>
+  <!-- 저장된 약은 모두 '먹고 있는 약'이라 약 선택 화면의 '먹고 있는 약' 카드와 같은 모양·색(보라)을 쓴다 -->
+  <article class="panel saved-card" :class="{ 'drawer-record': compact }">
+    <!-- 제목 줄: 책갈피 표시 · 이름 · 약 개수 · 삭제 -->
+    <div class="record-heading">
+      <span class="record-mark" aria-hidden="true">
+        <AppIcon name="bookmark" :size="compact ? 16 : 18" />
+      </span>
+
+      <div class="record-title">
+        <component :is="compact ? 'h3' : 'h2'" class="record-name">{{ record.name }}</component>
+        <p class="record-date">
+          <time :datetime="record.savedAt">{{ dateFormat.format(new Date(record.savedAt)) }}</time> 저장
+        </p>
+      </div>
+
+      <span class="record-count">약 {{ record.medicines.length }}개</span>
+
+      <button
+        class="icon-button delete-button"
+        type="button"
+        :disabled="loadingId !== null"
+        :aria-label="`${record.name} 삭제`"
+        :title="`${record.name} 삭제`"
+        data-saved-delete
+        @click="emit('remove', record.id)"
+      >
+        <AppIcon name="close" :size="18" aria-hidden="true" />
+      </button>
+    </div>
+
+    <!-- 약 목록: 약 선택 화면과 같은 줄 모양 (구분선으로만 나눔) -->
+    <ul class="medicines">
+      <li v-for="medicine in visibleMedicines" :key="medicine.id" class="medicine-item">
+        <span class="pill-icon" aria-hidden="true">
+          <AppIcon name="pill" :size="compact ? 15 : 17" />
+        </span>
+        <span class="medicine-copy">
+          <span class="medicine-name">{{ medicine.name }}</span>
+          <span v-if="medicine.ingredient && !compact" class="medicine-ingredient">{{ medicine.ingredient }}</span>
+        </span>
+      </li>
+    </ul>
+
+    <!-- 하단: 더 보기(왼쪽) · 다시 확인하기(오른쪽) -->
+    <div class="saved-actions">
+      <button
+        v-if="hiddenCount > 0"
+        type="button"
+        class="expand-button"
+        :aria-expanded="expanded"
+        @click="expanded = !expanded"
+      >
+        {{ expanded ? '접기' : `약 ${hiddenCount}개 더 보기` }}
+        <AppIcon :name="expanded ? 'chevron-up' : 'chevron-down'" :size="16" aria-hidden="true" />
+      </button>
+
+      <button
+        class="compare-button"
+        type="button"
+        :disabled="loadingId !== null"
+        :aria-label="`${record.name} 약들로 다시 확인하기`"
+        @click="emit('load', record)"
+      >
+        {{ isLoading ? '불러오는 중…' : '다시 확인하기' }}
+        <AppIcon v-if="!isLoading" name="arrow-right" :size="17" aria-hidden="true" />
+      </button>
+    </div>
+  </article>
+</template>
+
 <script setup>
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/common/AppIcon.vue'
@@ -46,593 +117,266 @@ const isLoading = computed(() =>
 )
 </script>
 
-<template>
-  <article class="panel saved-card" :class="{ 'drawer-record': compact }">
-    <!-- 우측 상단 삭제 버튼 -->
-    <button
-      class="icon-button delete-button"
-      type="button"
-      :disabled="loadingId !== null"
-      :aria-label="`${record.name} 삭제`"
-      :title="`${record.name} 삭제`"
-      data-saved-delete
-      @click="emit('remove', record.id)"
-    >
-      <AppIcon
-        name="close"
-        :size="19"
-        aria-hidden="true"
-      />
-    </button>
-    <!-- 저장 조합 제목 -->
-    <div class="record-heading">
-      <span class="record-icon" aria-hidden="true">
-        <AppIcon name="bookmark" :size="24" />
-      </span>
-
-      <div class="record-info">
-        <component
-          :is="compact ? 'h3' : 'h2'"
-          class="record-name"
-        >{{ record.name }}</component>
-        <p class="record-date">
-          <time :datetime="record.savedAt">{{ dateFormat.format(new Date(record.savedAt)) }}</time>
-          저장
-        </p>
-        </div>
-
-        <span class="record-count">약 {{ record.medicines.length }}개</span>
-      </div>  
-    <!-- 저장한 약 목록 -->
-    <ul class="medicines">
-      <li v-for="medicine in visibleMedicines" :key="medicine.id" class="medicine-item">
-          <span class="pill-icon" aria-hidden="true">
-            <AppIcon name="pill" :size="21" />
-          </span>
-          <div class="medicine-info">
-            <p class="medicine-name">{{ medicine.name }}</p>
-            <p
-            v-if="medicine.ingredient && !compact"
-            class="medicine-ingredient"
-            >   
-            {{ medicine.ingredient }}
-            </p>
-        </div>
-      </li>
-    </ul>
-    <!-- 3개 초과 시 전체 보기 -->
-    <button
-      v-if="hiddenCount > 0"
-      type="button"
-      class="expand-button"
-      :aria-expanded="expanded"
-      @click="expanded = !expanded"
-    >
-      <span>
-        {{ expanded ? '접기' : `약 ${hiddenCount}개 더 보기` }}
-      </span>
-
-      <AppIcon
-        :name="expanded ? 'chevron-up' : 'chevron-down'"
-        :size="17"
-        aria-hidden="true"
-      />
-    </button>
-
-    <!-- 다시 비교하기 -->
-    <div class="saved-actions">
-      <button
-        class="button compare-button"
-        type="button"
-        :disabled="loadingId !== null"
-        :aria-label="`${record.name} 약들로 다시 비교하기`"
-        @click="emit('load', record)"
-      >
-      <span>
-        {{ isLoading ? '불러오는 중…' : '이 약들로 다시 비교하기' }}
-      </span>
-      <AppIcon
-          v-if="!isLoading"
-          name="arrow-right"
-          :size="19"
-          aria-hidden="true"
-        />
-      </button>
-    </div>
-  </article>
-</template>
-
 <style scoped>
 /* =========================================
-   01. 저장 카드
+   내 약 목록 카드
+   - 약 선택 화면 '먹고 있는 약' 카드와 같은 요소를 쓴다
+     (작은 보라 표시 · 굵은 제목 · 개수 태그 · 구분선 약 목록)
+   - 상자 안에 상자를 넣지 않는다
    ========================================= */
-
 .saved-card {
-  position: relative;
+  --accent: var(--p500);
+  --accent-light: var(--p50);
+  --accent-text: var(--p700);
 
   display: flex;
   flex-direction: column;
-
   width: 100%;
   min-width: 0;
-
-  padding: 24px;
-
+  padding: 22px 24px 16px;
+  border: 1px solid var(--border-soft);
   border-radius: var(--radius-card);
-
   overflow-wrap: anywhere;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .saved-card:hover {
+    border-color: var(--p200);
+    box-shadow: var(--shadow-card);
+  }
 }
 
-
-/* =========================================
-   02. 우측 상단 삭제 버튼
-   ========================================= */
-
-.delete-button {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-
-  z-index: 1;
-}
-
-
-/* =========================================
-   03. 저장 조합 제목 영역
-   ========================================= */
-
+/* ---------- 제목 줄 ---------- */
 .record-heading {
   display: flex;
-  align-items: center;
-
-  min-width: 0;
-
+  align-items: flex-start;
   gap: 12px;
-
-  padding-right: 30px;
-}
-
-.record-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  flex-shrink: 0;
-
-  width: 48px;
-  height: 48px;
-
-  border-radius: 15px;
-
-  background: var(--p50);
-
-  color: var(--p700);
-}
-
-.saved-card:nth-of-type(even) .record-icon {
-  background: var(--mint-light);
-
-  color: var(--mint-text);
-}
-
-.record-info {
-  flex: 1;
-
   min-width: 0;
 }
-
+/* 약 선택 화면의 숫자 표시(.step)와 같은 크기·모양 */
+.record-mark {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+  border-radius: 10px;
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.record-title {
+  flex: 1;
+  min-width: 0;
+}
 .record-name {
   margin: 0;
-
   color: var(--ink);
-
-  font-size: 20px;
+  font-size: 19px;
   font-weight: var(--weight-bold);
-  line-height: 1.45;
+  line-height: 1.4;
   letter-spacing: var(--spacing-title);
-
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-
 .record-date {
-  margin: 4px 0 0;
-
-  color: var(--secondary);
-
-  font-size: 14px;
-  font-weight: var(--weight-regular);
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
   line-height: 1.5;
 }
-
+/* 약 선택 화면의 개수 태그(.medicine-count)와 같은 모양 */
 .record-count {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-
   flex-shrink: 0;
-
-  min-height: 30px;
-
-  padding: 5px 10px;
-
-  border-radius: var(--radius-full);
-
-  background: var(--p50);
-
-  color: var(--p700);
-
-  font-size: 14px;
-  font-weight: var(--weight-semibold);
-
+  min-height: 28px;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-light);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
   white-space: nowrap;
 }
-
-
-/* =========================================
-   04. 약 목록
-   ========================================= */
-
-.medicines {
-  display: grid;
-
-  gap: 10px;
-
-  margin: 20px 0 0;
-  padding: 0;
-
-  list-style: none;
+/* 삭제: 평소엔 흐리게 */
+.delete-button {
+  width: 36px;
+  height: 36px;
+  margin: -2px -10px 0 -6px;
+  color: var(--muted);
+  opacity: 0.75;
+}
+.saved-card:hover .delete-button,
+.delete-button:focus-visible {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .delete-button:not(:disabled):hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
 }
 
+/* ---------- 약 목록 (MedList와 같은 줄 모양) ---------- */
+.medicines {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
 .medicine-item {
   display: flex;
   align-items: center;
-
-  min-width: 0;
-
   gap: 12px;
-
-  padding: 12px;
-
-  border: 1px solid var(--border-soft);
-  border-radius: 15px;
-
-  background: #f8f9ff;
+  min-width: 0;
+  padding: 10px 0;
 }
-
-
-/* =========================================
-   05. 약 아이콘
-   ========================================= */
-
+.medicine-item + .medicine-item {
+  border-top: 1px solid var(--border-soft);
+}
 .pill-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
+  display: inline-grid;
+  place-items: center;
   flex-shrink: 0;
-
-  width: 38px;
-  height: 38px;
-
-  border-radius: 12px;
-
-  background: var(--p50);
-
-  color: var(--p700);
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-light);
+  color: var(--accent-text);
 }
-
-.medicine-item:nth-child(even) .pill-icon {
-  background: var(--mint-light);
-
-  color: var(--mint-text);
-}
-
-
-/* =========================================
-   06. 약 이름 및 성분
-   ========================================= */
-
-.medicine-info {
-  flex: 1;
-
+.medicine-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   min-width: 0;
 }
-
 .medicine-name {
-  margin: 0;
-
   color: var(--ink);
-
-  font-size: 16px;
+  font-size: var(--font-md);
   font-weight: var(--weight-semibold);
-  line-height: 1.5;
-
+  line-height: 1.45;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-
 .medicine-ingredient {
-  margin: 3px 0 0;
-
   color: var(--secondary);
-
-  font-size: 14px;
-  font-weight: var(--weight-regular);
+  font-size: 13px;
   line-height: 1.5;
-
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-
-/* =========================================
-   07. 약 더보기
-   ========================================= */
-
-.expand-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-
-  min-height: 44px;
-
-  gap: 6px;
-
-  margin-top: 8px;
-  padding: 8px 16px;
-
-  border: none;
-  border-radius: var(--radius-full);
-
-  background: transparent;
-
-  color: var(--p700);
-
-  font-size: 14px;
-  font-weight: var(--weight-medium);
-
-  cursor: pointer;
-
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.expand-button:hover,
-.expand-button:focus-visible {
-  background: var(--p600);
-
-  color: var(--white);
-}
-
-
-/* =========================================
-   08. 다시 비교하기 버튼
-   ========================================= */
-
+/* ---------- 하단 버튼 줄 ---------- */
 .saved-actions {
-  margin-top: auto;
-  padding-top: 22px;
-}
-
-.saved-actions::before {
-  display: block;
-
-  width: 100%;
-  height: 1px;
-
-  margin-bottom: 18px;
-
-  background: var(--border-soft);
-
-  content: '';
-}
-
-.compare-button {
   display: flex;
   align-items: center;
-  justify-content: center;
-
-  width: 100%;
-  min-height: 48px;
-
-  gap: 10px;
-
-  padding: 12px 18px;
-
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+.expand-button,
+.compare-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  border: 0;
   border-radius: var(--radius-full);
-
-  font-size: 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.expand-button {
+  margin-left: -10px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--secondary);
+  font-weight: var(--weight-medium);
+}
+/* 다른 화면의 기본 버튼과 같은 연보라 알약 모양, 크기만 작게 */
+.compare-button {
+  margin-left: auto;
+  padding: 8px 16px;
+  background: var(--p100);
+  color: var(--p700);
   font-weight: var(--weight-semibold);
 }
+@media (hover: hover) and (pointer: fine) {
+  .expand-button:hover { background: var(--surface); color: var(--ink); }
+  .compare-button:not(:disabled):hover { background: var(--p600); color: var(--white); }
+}
+.expand-button:focus-visible,
+.compare-button:focus-visible {
+  outline: 3px solid var(--p300);
+  outline-offset: 2px;
+}
+.compare-button:disabled {
+  background: var(--surface);
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
 
-
-/* =========================================
-   09. 사이드바용 간소화 카드
-   ========================================= */
-
+/* ---------- 사이드바용 작은 카드 ---------- */
 .drawer-record {
-  padding: 16px;
-
+  padding: 16px 16px 12px;
   border-radius: 18px;
+  background: var(--surface-light);
 }
-
 .drawer-record .record-heading {
-  gap: 8px;
-
-  padding-right: 34px;
+  gap: 10px;
 }
-
-.drawer-record .record-icon {
-  width: 38px;
-  height: 38px;
-
-  border-radius: 12px;
+.drawer-record .record-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
 }
-
 .drawer-record .record-name {
   font-size: 16px;
 }
-
 .drawer-record .record-date {
   font-size: 12px;
 }
-
 .drawer-record .record-count {
-  padding: 4px 7px;
-
+  min-height: 24px;
+  padding: 2px 8px;
   font-size: 12px;
 }
-
 .drawer-record .medicines {
-  gap: 6px;
-
-  margin-top: 14px;
+  margin-top: 10px;
 }
-
 .drawer-record .medicine-item {
-  gap: 8px;
-
-  padding: 8px 10px;
+  gap: 10px;
+  padding: 7px 0;
 }
-
 .drawer-record .pill-icon {
-  width: 30px;
-  height: 30px;
-
-  border-radius: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
 }
-
 .drawer-record .medicine-name {
   font-size: 14px;
+  font-weight: var(--weight-medium);
+}
+.drawer-record .saved-actions {
+  padding-top: 10px;
+}
+.drawer-record .compare-button,
+.drawer-record .expand-button {
+  font-size: 13px;
 }
 
-.drawer-record .compare-button {
-  min-height: 44px;
-
-  font-size: 14px;
-}
-
-
-/* =========================================
-   10. 모바일 반응형
-   ========================================= */
-
+/* ---------- 모바일 ---------- */
 @media (max-width: 767px) {
   .saved-card:not(.drawer-record) {
-    padding: 20px;
-
+    padding: 18px 18px 14px;
     border-radius: 20px;
   }
-
-  .record-heading {
-    gap: 10px;
-
-    padding-right: 30px;
-  }
-
-  .record-icon {
-    width: 44px;
-    height: 44px;
-
-    border-radius: 14px;
-  }
-
   .record-name {
     font-size: 18px;
-  }
-
-  .record-date {
-    font-size: 13px;
-  }
-
-  .record-count {
-    min-height: 28px;
-
-    padding: 4px 8px;
-
-    font-size: 13px;
-  }
-
-  .medicines {
-    margin-top: 18px;
-  }
-
-  .medicine-item {
-    gap: 10px;
-
-    padding: 10px;
-  }
-
-  .pill-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .medicine-name {
-    font-size: 16px;
-  }
-
-  .medicine-ingredient {
-    font-size: 13px;
-  }
-
-  .saved-actions {
-    padding-top: 20px;
-  }
-
-  .compare-button {
-    min-height: 44px;
-
-    font-size: 15px;
-  }
-}
-
-
-/* =========================================
-   11. 작은 모바일
-   ========================================= */
-
-@media (max-width: 375px) {
-  .saved-card:not(.drawer-record) {
-    padding: 16px;
-  }
-
-  .record-heading {
-    gap: 8px;
-
-    padding-right: 34px;
-  }
-
-  .record-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .record-name {
-    font-size: 16px;
-  }
-
-  .record-date {
-    font-size: 12px;
-  }
-
-  .record-count {
-    padding: 4px 7px;
-
-    font-size: 12px;
-  }
-
-  .medicine-name {
-    font-size: 15px;
-  }
-
-  .compare-button {
-    padding-inline: 10px;
-
-    font-size: 14px;
   }
 }
 </style>

@@ -75,7 +75,7 @@ async function load(record) {
     }
 
     if (ids.length > 15) {
-      toast.show('현재 복용약은 최대 15개까지 등록할 수 있어요.')
+      toast.show('먹고 있는 약은 최대 15개까지 추가할 수 있어요.')
       return
     }
 
@@ -99,7 +99,7 @@ async function load(record) {
     const missing = combination.medicines.filter((_, index) => !orderedMedicines[index])
     if (missing.length) {
       const names = missing.map(item => item.name || '이름 미상').join(', ')
-      notice.value = `약 정보를 찾지 못했어요 (${names}). 기존 복용약은 그대로예요. 잠시 후 다시 시도해 주세요.`
+      notice.value = `약 정보를 찾지 못했어요 (${names}). 기존에 추가한 약은 그대로예요. 잠시 후 다시 시도해 주세요.`
       toast.show('일부 약 정보가 없어 조합을 불러오지 못했어요.')
       return
     }
@@ -124,12 +124,12 @@ async function load(record) {
     }
 
     if (error.response?.status === 404) {
-      toast.show('저장한 약 조합을 찾을 수 없어요.')
+      toast.show('내 약 목록에서 찾을 수 없어요.')
       await saved.fetchRecords()
       return
     }
 
-    toast.show('약 조합을 불러오지 못했어요. 다시 시도해 주세요.')
+    toast.show('내 약 목록을 불러오지 못했어요. 다시 시도해 주세요.')
   } finally {
     loadingId.value = null
   }
@@ -159,7 +159,7 @@ async function remove(id, fromDrawer = false) {
 
     if (!removed || version !== med.sessionVersion) return
 
-    toast.show('저장한 조합을 삭제했어요.')
+    toast.show('내 약 목록에서 삭제했어요.')
 
     await nextTick()
 
@@ -210,7 +210,7 @@ async function remove(id, fromDrawer = false) {
 <template>
   <section v-if="!drawerOnly" aria-labelledby="history-title" class="history-view">
     <div class="history-heading">
-      <h1 id="history-title" ref="heading" class="page-title" tabindex="-1">저장한 조합</h1>
+      <h1 id="history-title" ref="heading" class="page-title" tabindex="-1">내 약 목록</h1>
     <span class="history-count">{{ saved.records.length }}개</span>
   </div>
 
@@ -222,7 +222,7 @@ async function remove(id, fromDrawer = false) {
         aria-hidden="true"
       />
       <p>
-        {{ saved.loading ? '저장 내역을 불러오는 중이에요.' : '저장 내역을 불러오지 못했어요.' }}
+        {{ saved.loading ? '내 약 목록을 불러오는 중이에요.' : '내 약 목록을 불러오지 못했어요.' }}
       </p>
       <button v-if="saved.failed" class="button" @click="saved.fetchRecords()">다시 시도</button>
     </div>
@@ -240,10 +240,10 @@ async function remove(id, fromDrawer = false) {
         <span class="empty-bookmark" aria-hidden="true">
           <AppIcon name="bookmark" :size="32" />
         </span>
-        <h2>아직 저장한 복용약이 없어요.</h2>
+        <h2>아직 내 약 목록이 비어 있어요.</h2>
         <p>
-          병용 주의사항을 조회한 뒤
-          현재 복용약을 저장해 보세요.
+          약 선택 화면에서 먹고 있는 약을 추가한 뒤
+          내 약 목록에 저장해 보세요.
         </p>
         <RouterLink
           class="button"
@@ -281,10 +281,10 @@ async function remove(id, fromDrawer = false) {
     <div v-else ref="drawerList" class="tdtd-drawer-records">
       <p v-if="notice" class="operation-notice" role="alert">{{ notice }}</p>
       <p v-if="saved.loading || saved.failed" class="storage-note" role="status">
-        {{ saved.loading ? '저장 내역을 불러오는 중이에요.' : '저장 내역을 불러오지 못했어요.' }}
+        {{ saved.loading ? '내 약 목록을 불러오는 중이에요.' : '내 약 목록을 불러오지 못했어요.' }}
       </p>
       <button v-if="saved.failed" class="button" @click="saved.fetchRecords()">다시 시도</button>
-      <p v-if="!saved.loading && !saved.failed && !saved.records.length" class="empty">저장한 복용약이 없어요.</p>
+      <p v-if="!saved.loading && !saved.failed && !saved.records.length" class="empty">내 약 목록이 비어 있어요.</p>
     <SavedCard
       v-for="record in saved.records"
       :key="record.id"
@@ -297,7 +297,7 @@ async function remove(id, fromDrawer = false) {
   </div>
   <dialog ref="dialog" class="delete-confirm" :aria-labelledby="titleId"
     @cancel.stop @close="selected = null">
-    <h2 :id="titleId">저장한 조합을 삭제할까요?</h2>
+    <h2 :id="titleId">내 약 목록에서 삭제할까요?</h2>
     <p>‘{{ selected?.name }}’ 조합은 삭제하면 복구할 수 없어요.</p>
     <div>
       <button type="button" class="button" autofocus @click="dialog.close()">취소</button>
@@ -394,7 +394,8 @@ async function remove(id, fromDrawer = false) {
 
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  align-items: stretch;
+  /* 카드 높이를 억지로 맞추지 않아 빈 공간이 생기지 않게 */
+  align-items: start;
 
   gap: 22px;
 

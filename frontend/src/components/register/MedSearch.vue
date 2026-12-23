@@ -19,8 +19,8 @@
         :aria-describedby="helpId"
         :aria-activedescendant="activeId"
         @input="onInput"
-        @focus="runSearch"
-        @blur="close"
+        @focus="onFocus"
+        @blur="onBlur"
         @keydown="onKeydown"
       />
       <!-- 검색어 지우기 -->
@@ -139,9 +139,11 @@ const activeId = computed(() =>
 
 let requestId = 0 // 가장 최근 요청만 반영하기 위한 번호
 let timer = null // 입력이 멈췄는지 감지하는 타이머 (debounce)
+let blurTimer = null // 포커스를 잃은 뒤 목록을 닫기까지 잠깐 기다리는 타이머
 
 function close() {
   clearTimeout(timer)
+  clearTimeout(blurTimer)
   requestId++ // 아직 오지 않은 응답은 무시
   open.value = false
   items.value = []
@@ -193,6 +195,7 @@ async function highlight(index) {
 }
 
 function choose(index) {
+  clearTimeout(blurTimer) // 아이폰: 항목을 누르면 입력창이 먼저 포커스를 잃으므로, 닫히기 전에 선택을 처리
   const drug = items.value[index]
   if (!drug) return
 
@@ -241,10 +244,28 @@ function onKeydown(event) {
   }
 }
 
-// 목록을 누를 때 입력창이 포커스를 잃지 않도록 합니다.
+// 포커스를 잃으면 바로 닫지 않고 잠깐 기다립니다.
+// 아이폰 사파리는 목록을 누를 때 pointerdown 의 preventDefault 로도 포커스 이동을 막지 못해서,
+// 바로 닫으면 목록이 비워진 뒤에 클릭이 처리되어 약이 추가되지 않습니다.
+function onBlur() {
+  clearTimeout(blurTimer)
+  blurTimer = setTimeout(close, 200)
+}
+
+function onFocus() {
+  clearTimeout(blurTimer)
+  runSearch()
+}
+
+// 목록을 누를 때 입력창이 포커스를 잃지 않도록 합니다. (안드로이드·데스크톱)
 function onDropdownPointerDown(event) {
   if (event.target.closest('.option')) event.preventDefault()
 }
+
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  clearTimeout(blurTimer)
+})
 
 // 부모가 검색창으로 포커스를 옮길 때 사용
 defineExpose({ focus: () => inputEl.value?.focus() })

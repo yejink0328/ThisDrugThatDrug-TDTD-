@@ -2,10 +2,10 @@ import { computed, ref } from 'vue'
 
 export const maxLength = 100
 export const prompts = [
-  { id: 'explain', label: '결과를 쉽게 설명해 주세요' },
-  { id: 'why', label: '왜 이런 결과가 나왔나요?' },
-  { id: 'careful', label: '같이 먹을 때 무엇을 조심해야 하나요?' },
-  { id: 'timing', label: '시간 간격을 두고 먹으면 되나요?' },
+  { id: 'explain', label: '결과를 쉽게 정리해 주세요' },
+  { id: 'now', label: '지금 할 수 있는 일은 뭐예요?' },
+  { id: 'more', label: '이 약과 관련해 더 알아둘 점이 있나요?' },
+  { id: 'usage', label: '이 약은 어떻게 먹는 약이에요?' },
   { id: 'ask', label: '병원이나 약국에서 뭐라고 물어보면 되나요?' },
 ]
 
