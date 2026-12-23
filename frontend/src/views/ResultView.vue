@@ -4,7 +4,6 @@ import { checkCombination } from '@/api/drugApi'
 import AppIcon from '@/components/common/AppIcon.vue'
 import ResultSummary from '@/components/result/ResultSummary.vue'
 import PairCard from '@/components/result/PairCard.vue'
-import AiExplainCard from '@/components/result/AiExplainCard.vue'
 import AiChatCard from '@/components/result/AiChatCard.vue'
 import SymptomNotice from '@/components/result/SymptomNotice.vue'
 import SaveForm from '@/components/result/SaveForm.vue'
@@ -200,6 +199,11 @@ async function save(name) {
         <!-- 적어 준 증상과 진료 우선 안내 -->
         <SymptomNotice :symptom="med.symptom" />
 
+        <a class="chat-jump" href="#result-chat">
+          AI에게 조회 결과 물어보기
+          <AppIcon name="chevron-down" :size="18" />
+        </a>
+
         <!-- 상세 결과 및 저장 영역 -->
         <div class="result-grid">
           <!-- 조합별 주의사항 -->
@@ -235,11 +239,12 @@ async function save(name) {
           </aside>
         </div>
 
-        <!-- 위 결과를 쉬운 말로 풀어 주는 AI 설명 -->
-        <AiExplainCard :current-meds="med.currentMeds" :candidate="med.candidate" :symptom="med.symptom" />
-
-        <!-- AI에게 질문하기 -->
-        <AiChatCard :current-meds="med.currentMeds" :candidate="med.candidate" :symptom="med.symptom" />
+        <AiChatCard
+          :key="JSON.stringify([auth.member?.memberId, med.candidate.id, med.currentMeds.map(m => m.id), med.symptom])"
+          :current-meds="med.currentMeds"
+          :candidate="med.candidate"
+          :symptom="med.symptom"
+        />
       </template>
 
       <!-- 선택된 약이 없는 경우 -->
@@ -283,6 +288,35 @@ async function save(name) {
 
 
 <style scoped>
+.chat-jump {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  background: var(--p100);
+  color: var(--p600);
+  font-weight: 700;
+  border-radius: 16px;
+}
+
+@media (min-width: 960px) {
+  .chat-jump { display: none; }
+
+  :global(#main:has(#result-chat)) {
+    --chat-width: clamp(324px, 28vw, 400px);
+    --result-width: calc(var(--content-width) + var(--chat-width) + 2 * var(--page-padding) + 24px);
+    max-width: var(--result-width);
+    padding-left: calc(var(--page-padding) + var(--chat-width) + 24px);
+    padding-top: 20px;
+    min-height: calc(100dvh - var(--header-height));
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1299px) {
+  .result-view .result-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* =========================================
    01. 결과 페이지 전체
    ========================================= */
