@@ -154,16 +154,15 @@ public class AuthController {
     }
 
     @DeleteMapping("/me")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void withdraw(
             @RequestHeader(value = "Origin", required = false) String origin,
             HttpServletRequest request, HttpServletResponse response) {
         requireFrontendOrigin(origin);
         HttpSession session = request.getSession(false);
-        authService.withdraw(requireMemberId(session));
-        session.invalidate();
-        //로그아웃·탈퇴: 유지 쿠키도 같이 끊기
+        boolean complete = authService.withdraw(requireMemberId(session));
         rememberLogin.clearCookie(response);
+        endSession(session);
+        response.setStatus(complete ? 204 : 202);
     }
 
     private record DisplayNameRequest(String displayName) {}
@@ -195,13 +194,21 @@ public class AuthController {
 
         requireFrontendOrigin(origin);
         //로그아웃·탈퇴: 유지 쿠키도 같이 끊기        
-        rememberLogin.revoke(request);
-        rememberLogin.clearCookie(response);
+        try {
+            rememberLogin.revoke(request);
+            rememberLogin.clearCookie(response);
+        } finally {
+            endSession(request.getSession(false));
+        }
+    }
 
-        HttpSession session = request.getSession(false);
-
-        if (session != null) {
+    private void endSession(HttpSession session) {
+        if (session == null) return;
+        try {
+            session.removeAttribute(MEMBER_ID);
             session.invalidate();
+        } catch (IllegalStateException alreadyInvalidated) {
+            // 다른 요청에서 이미 종료된 세션
         }
     }
 

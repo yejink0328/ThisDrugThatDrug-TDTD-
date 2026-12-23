@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getDrugsByIds } from '@/api/drugApi'
 import { useMedStore } from '@/stores/useMedStore'
@@ -10,7 +10,7 @@ import AppIcon from '@/components/common/AppIcon.vue'
 import { getSavedCombination } from '@/api/savedApi'
 import { useAuthStore } from '@/stores/useAuthStore'
 
-defineProps({
+const props = defineProps({
   drawerOnly: { type: Boolean, default: false },
 })
 const emit = defineEmits(['loaded'])
@@ -20,9 +20,35 @@ const auth = useAuthStore()
 const router = useRouter()
 const loadingId = ref(null)
 const deletingIds = ref(new Set())
+const dialog = ref(null)
+const selected = ref(null)
+const titleId = useId()
+const notice = ref('')
+
+watch(() => med.sessionVersion, () => {
+  dialog.value?.close()
+  selected.value = null
+  notice.value = ''
+}, { flush: 'sync' })
+
+function requestDelete(id) {
+  if (deletingIds.value.has(id) || loadingId.value !== null) return
+  selected.value = saved.records.find(record => record.id === id)
+  if (selected.value) nextTick(() => {
+    if (selected.value) dialog.value?.showModal()
+  })
+}
+
+function confirmDelete() {
+  const record = selected.value
+  dialog.value.close()
+  selected.value = null
+  if (record) void remove(record.id, props.drawerOnly)
+}
 // 저장한 약 ID를 기존 API에 넘긴 뒤, 조회된 약들을 등록 화면 스토어에 넣습니다.
 async function load(record) {
   if (loadingId.value !== null) return
+  notice.value = ''
 
   if (!auth.isLoggedIn) {
     toast.show('로그인 후 이용할 수 있어요.')
@@ -70,11 +96,11 @@ async function load(record) {
       medicineMap.get(id),
     )
 
-    // 일부 약품을 조회하지 못하면 기존 복용약 유지
-    if (orderedMedicines.some(medicine => !medicine)) {
-      toast.show(
-        '일부 약 정보를 찾을 수 없어 조합 전체를 불러오지 못했어요.',
-      )
+    const missing = combination.medicines.filter((_, index) => !orderedMedicines[index])
+    if (missing.length) {
+      const names = missing.map(item => item.name || '이름 미상').join(', ')
+      notice.value = `약 정보를 찾지 못했어요 (${names}). 기존 복용약은 그대로예요. 잠시 후 다시 시도해 주세요.`
+      toast.show('일부 약 정보가 없어 조합을 불러오지 못했어요.')
       return
     }
 
@@ -126,6 +152,7 @@ async function remove(id, fromDrawer = false) {
   )
 
   deletingIds.value.add(id)
+  notice.value = ''
 
   try {
     const removed = await saved.removeRecord(id)
@@ -170,6 +197,10 @@ async function remove(id, fromDrawer = false) {
       return
     }
 
+    if (!error.response) {
+      notice.value = '연결이 끊겨 삭제 여부를 확인하지 못했어요. 목록을 새로고침해 주세요.'
+      return
+    }
     toast.show('삭제하지 못했어요. 다시 시도해 주세요.')
   } finally {
     deletingIds.value.delete(id)
@@ -183,7 +214,7 @@ async function remove(id, fromDrawer = false) {
     <span class="history-count">{{ saved.records.length }}개</span>
   </div>
 
-  <!-- 임시 저장 안내 -->
+    <p v-if="notice" class="operation-notice" role="alert">{{ notice }}</p>
     <div v-if="saved.loading || saved.failed" class="storage-note" role="status">
       <AppIcon
         name="info"
@@ -203,7 +234,7 @@ async function remove(id, fromDrawer = false) {
         :record="record"
         :loading-id="loadingId"
         @load="load"
-        @remove="remove($event)"
+        @remove="requestDelete"
       />
       <div v-if="!saved.loading && !saved.failed && !saved.records.length" class="panel history-empty">
         <span class="empty-bookmark" aria-hidden="true">
@@ -248,6 +279,7 @@ async function remove(id, fromDrawer = false) {
     
     <!-- 사이드바-->
     <div v-else ref="drawerList" class="tdtd-drawer-records">
+      <p v-if="notice" class="operation-notice" role="alert">{{ notice }}</p>
       <p v-if="saved.loading || saved.failed" class="storage-note" role="status">
         {{ saved.loading ? '저장 내역을 불러오는 중이에요.' : '저장 내역을 불러오지 못했어요.' }}
       </p>
@@ -260,11 +292,43 @@ async function remove(id, fromDrawer = false) {
       :loading-id="loadingId"
       compact
       @load="load"
-      @remove="remove($event, true)"
+      @remove="requestDelete"
     />
   </div>
+  <dialog ref="dialog" class="delete-confirm" :aria-labelledby="titleId"
+    @cancel.stop @close="selected = null">
+    <h2 :id="titleId">저장한 조합을 삭제할까요?</h2>
+    <p>‘{{ selected?.name }}’ 조합은 삭제하면 복구할 수 없어요.</p>
+    <div>
+      <button type="button" class="button" autofocus @click="dialog.close()">취소</button>
+      <button type="button" class="button danger" @click="confirmDelete">삭제하기</button>
+    </div>
+  </dialog>
 </template>
 <style scoped>
+.operation-notice {
+  padding: 14px;
+  background: var(--p50);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.delete-confirm {
+  width: min(390px, calc(100vw - 32px));
+  margin: auto;
+  padding: clamp(20px, 5vw, 32px);
+  border: 0;
+  border-radius: 24px;
+  color: var(--body);
+  text-align: center;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.delete-confirm::backdrop { background: rgba(22, 30, 60, .4); }
+.delete-confirm h2 { margin: 0; font-size: 21px; color: var(--button-text); }
+.delete-confirm div { display: flex; gap: 12px; margin-top: 24px; }
+.delete-confirm .button { flex: 1; min-height: 46px; padding: 10px; }
+.delete-confirm .danger { background: var(--danger-light); color: var(--danger-text); }
+.delete-confirm .danger:hover { background: var(--danger-text); color: white; }
 /* =========================================
    01. 저장 내역 페이지
    ========================================= */

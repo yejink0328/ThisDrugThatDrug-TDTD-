@@ -78,6 +78,17 @@ class SavedCombinationServiceTest {
         // missingDrug는 일부러 DB에 저장하지 않음
     }
 
+    @Test
+    void pendingWithdrawalBlocksAccess() {
+        members.enqueueWithdrawal(memberId);
+        assertThat(members.findById(memberId)).isNull();
+        assertThat(members.findByIdForUpdate(memberId)).isNull();
+        assertThat(members.lockForWithdrawal(memberId)).isNotNull();
+        assertThat(members.withdrawalState(memberId)).isFalse();
+        members.markUnlinked(memberId);
+        assertThat(members.withdrawalState(memberId)).isTrue();
+    }
+
     @AfterEach
     void cleanup() {
         // 회원을 삭제하면 해당 회원의 조합·구성 기록도 CASCADE 삭제

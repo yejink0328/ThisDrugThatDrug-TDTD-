@@ -1,7 +1,7 @@
-// 회원 조회 코드
 package com.tdtd.backend.mapper;
 
 import com.tdtd.backend.domain.Member;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -16,7 +16,20 @@ public interface MemberMapper {
 
     Member findByIdForUpdate(@Param("id") Long id);
 
-    int updateDisplayName(@Param("id") Long id, @Param("displayName") String displayName);
+    int updateDisplayName(@Param("id") Long id,
+                          @Param("displayName") String displayName);
+
+    Member lockForWithdrawal(@Param("id") Long id);
+
+    Boolean withdrawalState(@Param("id") Long id);
+
+    void enqueueWithdrawal(@Param("id") Long id);
+
+    void markUnlinked(@Param("id") Long id);
+
+    void deferWithdrawal(@Param("id") Long id);
+
+    List<Long> dueWithdrawals();
 
     int deleteById(@Param("id") Long id);
 }
